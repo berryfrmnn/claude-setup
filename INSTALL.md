@@ -147,7 +147,7 @@ The source is `mcp-servers.example.json`. Write to the `mcpServers` key in `~/.c
 C=~/.claude    # replace with the profile path for a separate profile
 python3 -c "import json; json.load(open('$C/settings.json')); print('settings.json valid')"
 bash -n $C/statusline-command.sh && echo "statusline ok"
-grep -c "__CONFIG_DIR__\|__CONFIG_JSON__" $C/settings.json $C/statusline-command.sh $C/AGENTS.md $C/e2e/README.md $C/docs/*.md
+grep -c "__CONFIG_DIR__\|__CONFIG_JSON__" $C/settings.json $C/statusline-command.sh $C/AGENTS.md $C/e2e/README.md $C/docs/*.md $C/agents/*.md
 wc -l $C/AGENTS.md      # must be under 500
 grep -c "@AGENTS.md" $C/CLAUDE.md
 grep -c "Feature E2E Test Report" $C/AGENTS.md

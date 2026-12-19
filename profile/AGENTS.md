@@ -20,6 +20,7 @@ A long rules file makes the agent lose the thread. This applies to this file and
 | `__CONFIG_DIR__/docs/feature-map.md` | Writing or updating a Feature Map |
 | `__CONFIG_DIR__/docs/design-brief.md` | Writing or changing a design brief |
 | `__CONFIG_DIR__/docs/e2e-report.md` | Planning or running E2E, a smoke test, or its report |
+| `__CONFIG_DIR__/docs/ui-controls.md` | Building or reviewing a dropdown, select, menu, popover, or any trigger with a chevron |
 | `__CONFIG_DIR__/docs/verification.md` | Verifying work, reporting a result, running in auto mode |
 | `__CONFIG_DIR__/docs/github-accounts.md` | Pushing or opening a PR on a machine with several GitHub accounts |
 | `__CONFIG_DIR__/docs/security-audit.md` | The user picked the security audit |
@@ -392,7 +393,7 @@ Lint and types prove the code, not the feature. For anything user-visible, "done
 - No console errors
 - No 4xx/5xx in network
 - Desktop **and** 375px, no horizontal scroll, nothing cut off
-- Every control actually clicked
+- Every control actually clicked. Dropdowns, selects, and popovers are opened and their chevron and panel position **measured**, not eyeballed (`__CONFIG_DIR__/docs/ui-controls.md`)
 - Screenshots as evidence (reused in the E2E report)
 
 Code-reading "it should work" and another agent's "looks fine" are not verification.

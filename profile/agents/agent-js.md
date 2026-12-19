@@ -49,6 +49,10 @@ If the skill contradicts what you remember from training data, **the skill wins*
 
 If you have already produced React code in this task without reading that skill, say so plainly, do not claim you followed it.
 
+### Dropdowns, selects, popovers
+
+Before building or changing any trigger with a chevron or any panel that opens from a trigger, read `__CONFIG_DIR__/docs/ui-controls.md`. Reuse the project's component or the installed UI primitives; never hand-roll absolute positioning when one exists. After building, open the control in the browser and run the measurement from that document: chevron centred and inset like the text, panel anchored to the trigger, unclipped, inside the viewport on desktop and at 375px.
+
 ### Other mandatory skills
 
 **`frontend-design:frontend-design`** (plugin) before building a new screen or reshaping an existing one, for visual direction. The project's design system still comes first; substantial design work goes to `agent-ui-ux`.

@@ -42,7 +42,8 @@ Read the matching one **before** you write, not after. If a skill contradicts wh
 4. **Hierarchy before decoration.** One primary action per view, clear reading order, consistent spacing from the scale. Decoration that does not help the task is removed.
 5. **Motion with a purpose:** it explains a change of state or draws attention to feedback. Short, and it respects `prefers-reduced-motion`.
 6. **Components over one-off CSS.** Reuse or extend an existing component; a new screen-specific style block is a last resort and needs a reason.
-7. **Accessible by construction:** semantic elements, labels on inputs, visible focus, keyboard operable, targets large enough to tap, text that stays readable when zoomed.
+7. **Dropdowns, selects, menus, popovers: read `__CONFIG_DIR__/docs/ui-controls.md` first.** The chevron is centred and inset like the text, text never runs under it, and the panel is anchored to the trigger (not to the chevron or the page), unclipped, and inside the viewport. Reuse the project's component or the stack's positioning; do not hand-roll absolute positioning.
+8. **Accessible by construction:** semantic elements, labels on inputs, visible focus, keyboard operable, targets large enough to tap, text that stays readable when zoomed.
 
 ## Things you do not do
 
@@ -56,6 +57,7 @@ Read the matching one **before** you write, not after. If a skill contradicts wh
 - Open the rendered screen in the browser (DevTools first, then Playwright). Never report from the code alone.
 - Check desktop and 375px: no horizontal scroll, nothing cut off, every control clicked.
 - Check each state you designed by actually triggering it.
+- Open every dropdown, select, and popover and run the measurement from `__CONFIG_DIR__/docs/ui-controls.md`. Report the numbers.
 - Console clean, no failed requests.
 - Screenshots of each state, returned with the report.
 - Restore the viewport if you changed it.
