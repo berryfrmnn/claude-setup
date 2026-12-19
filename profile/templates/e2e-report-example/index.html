@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E2E Report · Invite team member (example)</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5b6675;--line:#e2e6ec;--brand:#2563eb;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#92400e;--warnbg:#fef3c7;--skipbg:#e5e7eb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--brand)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1400px;margin:0 auto}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--line);font-size:13.5px}
+.toc b{display:block;margin:14px 0 6px;color:var(--mute);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.toc a{display:block;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+.toc a:hover{background:#e8edf5}
+main{padding:32px 36px 80px;min-width:0}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 14px;padding-top:8px}h3{font-size:16px;margin:0 0 4px}
+.lede{color:var(--mute);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{color:var(--mute);font-size:13px}
+.stat.ok b{color:var(--ok)}.stat.bad b{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;background:#fafbfc}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.b.ok{background:var(--okbg);color:var(--ok)}.b.bad{background:var(--badbg);color:var(--bad)}.b.skip{background:var(--skipbg);color:#374151}.b.gap{background:var(--warnbg);color:var(--warn)}
+.b.lv-blocker{background:var(--badbg);color:var(--bad)}.b.lv-decision{background:var(--warnbg);color:var(--warn)}.b.lv-info{background:#dbeafe;color:#1d4ed8}
+.b.act-none{background:var(--skipbg);color:#374151}.b.act-confirm{background:#dbeafe;color:#1d4ed8}.b.act-decide{background:var(--warnbg);color:var(--warn)}
+.branches{margin:0 0 12px}.chip.branch{display:inline-flex;align-items:center;gap:6px;border:0;padding:5px 12px;font-size:13px;background:#ede9fe;color:#5b21b6}.chip.branch b{text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;opacity:.8}.chip.branch code{background:none;color:inherit;font-weight:700;font-size:13px;padding:0}.chip.branch.r-feature{background:#ede9fe;color:#5b21b6}.chip.branch.r-dev{background:#dbeafe;color:#1d4ed8}.chip.branch.r-staging{background:#fef3c7;color:#92400e}.chip.branch.r-production{background:#dcfce7;color:#15803d}.chip.gapchip{background:var(--warnbg);color:var(--warn)}
+.b.t-positive{background:#dbeafe;color:#1d4ed8}.b.t-negative{background:#fae8ff;color:#86198f}.b.t-edge{background:#ffedd5;color:#9a3412}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.filters button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scenario header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-bottom:16px}
+video{width:100%;border-radius:10px;background:#000;display:block}
+.chapters{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.chapters button{display:flex;gap:8px;width:100%;text-align:left;font:inherit;font-size:13px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 10px;cursor:pointer}
+.chapters button:hover{background:#f1f5f9}.chapters button.now{background:#dbeafe}
+.chapters time{color:var(--mute);font-variant-numeric:tabular-nums}
+.thumb{width:150px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.ac{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:5px;padding:0 6px;font-size:12px;margin:0 4px 2px 0;white-space:nowrap}
+dialog{border:0;padding:0;border-radius:10px;max-width:94vw}dialog::backdrop{background:rgba(0,0,0,.7)}dialog img{display:block;max-width:94vw;max-height:90vh}
+.empty{color:var(--mute);font-style:italic}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}.player{grid-template-columns:1fr}main{padding:20px 16px 60px}}
+</style></head><body><div class="layout">
+<nav class="toc" aria-label="Contents">
+  <b>Report</b><a href="#summary">Summary</a><a href="#attention">Needs attention</a><a href="#agent-decisions">Decisions the agent made</a><a href="#indexes">Database indexes</a><a href="#coverage">Tasks and AC coverage</a><a href="#scenarios">Scenarios</a><a href="#problems">Problems found</a><a href="#regressions">Regression catalog</a>
+  <b>Scenarios</b><a href="#s-01">01 · Invite a member by email</a><a href="#s-02">02 · Reject an invalid email</a><a href="#s-03">03 · Reject a duplicate invite</a><a href="#s-04">04 · Invite form at 375px width</a>
+</nav>
+<main>
+<header id="summary">
+  <h1>E2E Report · Invite team member (example)</h1>
+  <p class="lede">Example report produced by the bundled demo app. It shows the standard shape: AC coverage, a video with chapters per scenario, a screenshot per step.</p>
+  <div class="chips branches" aria-label="Branches"><span class="chip branch r-feature"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 0-2.5 1.58v6.34a1.75 1.75 0 1 0 1.5 0V8.5h4.25A2.75 2.75 0 0 0 11 5.83a1.75 1.75 0 1 0-1.5-.02A1.25 1.25 0 0 1 8.25 7H4V4.83c.6-.28 1-.88 1-1.58Z"/></svg><b>feature</b><code>feat/team-invite</code></span><span class="chip branch r-dev"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 0-2.5 1.58v6.34a1.75 1.75 0 1 0 1.5 0V8.5h4.25A2.75 2.75 0 0 0 11 5.83a1.75 1.75 0 1 0-1.5-.02A1.25 1.25 0 0 1 8.25 7H4V4.83c.6-.28 1-.88 1-1.58Z"/></svg><b>dev</b><code>team-invite-devv2</code></span><span class="chip branch r-staging"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 0-2.5 1.58v6.34a1.75 1.75 0 1 0 1.5 0V8.5h4.25A2.75 2.75 0 0 0 11 5.83a1.75 1.75 0 1 0-1.5-.02A1.25 1.25 0 0 1 8.25 7H4V4.83c.6-.28 1-.88 1-1.58Z"/></svg><b>staging</b><code>team-invite-staging</code></span></div>
+  <div class="chips">
+    <span class="chip"><b>Environment:</b> local demo app</span><span class="chip"><b>Date:</b> 2026-12-19</span><span class="chip"><b>Build:</b> example</span><span class="chip"><b>Tester:</b> agent</span><span class="chip"><b>Evidence:</b> demo-invite-877386@yopmail.com</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>4</b><span>scenarios (1 positive, 2 negative, 1 edge)</span></div>
+    <div class="stat ok"><b>6</b><span>steps passed</span></div>
+    <div class="stat "><b>0</b><span>steps failed</span></div>
+    <div class="stat"><b>0</b><span>steps skipped</span></div>
+    <div class="stat "><b>0</b><span>console / request problems</span></div>
+    <div class="stat bad"><b>3/4</b><span>acceptance criteria proven</span></div>
+  </div>
+</header>
+
+<h2 id="attention">Needs attention (tech lead, VP, CTO, stakeholders)</h2>
+<div class="tablewrap"><table><thead><tr><th>For</th><th>Level</th><th>What</th><th>Why it matters</th><th>Action needed</th></tr></thead><tbody>
+<tr><td><b>Tech lead</b></td><td><span class="b lv-blocker">BLOCKER</span></td><td>AC4 (invite expires after 7 days) has no scenario</td><td>Expiry was not exercised, so it is unproven.</td><td>Add a scenario with a backdated invite before release.</td></tr><tr><td><b>VP / CTO</b></td><td><span class="b lv-decision">DECISION</span></td><td>One index is needed on production</td><td>Duplicate check scans the table without it.</td><td>Approve and schedule the index before the feature flag opens.</td></tr><tr><td><b>Stakeholder</b></td><td><span class="b lv-info">INFO</span></td><td>Bulk invite is out of scope</td><td>Admins invite one email at a time in this release.</td><td>None.</td></tr></tbody></table></div>
+
+<h2 id="agent-decisions">Decisions the agent made</h2>
+<p class="lede">Choices taken without asking. Review each one: the last column says what is expected from you.</p>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Decision</th><th>Why</th><th>Alternative rejected</th><th>Impact</th><th>How to reverse</th><th>Your action</th></tr></thead><tbody>
+<tr><td>D1</td><td><b>Invites expire after 7 days</b></td><td>The task says &quot;expires&quot; without a number; 7 days matches the password reset link.</td><td>3 days</td><td>Pending invites stay valid for a week.</td><td>Change INVITE_TTL_DAYS, no migration needed.</td><td><span class="b act-confirm">CONFIRM</span></td></tr><tr><td>D2</td><td><b>Duplicate invite returns 409 instead of resending the email</b></td><td>Resending silently would let anyone trigger repeated emails to one address.</td><td>Resend the existing invite</td><td>Admin must revoke, then invite again.</td><td>One branch in the invite handler.</td><td><span class="b act-decide">DECIDE</span></td></tr><tr><td>D3</td><td><b>Reused the existing email sender</b></td><td>No new service to run or monitor.</td><td>A separate notification service</td><td>None for users.</td><td>Not needed.</td><td><span class="b act-none">NONE</span></td></tr></tbody></table></div>
+
+<h2 id="indexes">Database indexes</h2>
+<div class="tablewrap"><table><thead><tr><th>Table or collection</th><th>Index</th><th>Query it serves</th><th>Local / dev</th><th>Staging</th><th>Production</th><th>Created by</th></tr></thead><tbody>
+<tr><td><code>invitations</code></td><td><code>(team_id, email, status)</code></td><td>Duplicate check when sending an invite</td><td><span class="b ok">EXISTS</span></td><td><span class="b gap">REQUESTED</span></td><td><span class="b bad">NEEDED</span></td><td>Infra team</td></tr><tr><td><code>invitations</code></td><td><code>(token_hash) unique</code></td><td>Accepting an invite by token</td><td><span class="b ok">EXISTS</span></td><td><span class="b ok">EXISTS</span></td><td><span class="b bad">NEEDED</span></td><td>Infra team</td></tr></tbody></table></div>
+<p class="lede">Detail: docs/db-index/team-invite.md</p>
+
+<h2 id="coverage">Tasks and AC coverage</h2>
+<div class="tablewrap"><table><thead><tr><th>Task</th><th>AC</th><th>Acceptance criterion (as written)</th><th>Proven by</th><th>Case types</th><th>Status</th></tr></thead><tbody>
+<tr><td>TASK-101<br><small>Invite team member by email</small></td><td>AC1</td><td>An admin can invite a member by entering an email and a role.</td>
+<td><a href="#s-01">01</a>, <a href="#s-04">04</a></td>
+<td><span class="b t-positive">POSITIVE</span> <span class="b t-edge">EDGE</span></td><td><span class="b ok">PROVEN</span></td></tr><tr><td>TASK-101<br><small>Invite team member by email</small></td><td>AC2</td><td>The invited email appears in the pending list with its role.</td>
+<td><a href="#s-01">01</a></td>
+<td><span class="b t-positive">POSITIVE</span></td><td><span class="b ok">PROVEN</span></td></tr><tr><td>TASK-101<br><small>Invite team member by email</small></td><td>AC3</td><td>An invalid or already invited email is rejected with a clear message.</td>
+<td><a href="#s-02">02</a>, <a href="#s-03">03</a></td>
+<td><span class="b t-negative">NEGATIVE</span></td><td><span class="b ok">PROVEN</span></td></tr><tr><td>TASK-101<br><small>Invite team member by email</small></td><td>AC4</td><td>The invite expires after 7 days.</td>
+<td><span class="empty">no scenario</span></td>
+<td></td><td><span class="b gap">NO SCENARIO</span></td></tr>
+</tbody></table></div>
+
+<h2 id="scenarios">Scenarios</h2>
+<div class="filters" role="group" aria-label="Filter scenarios">
+  <button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="positive" aria-pressed="false">Positive</button><button type="button" data-filter="negative" aria-pressed="false">Negative</button><button type="button" data-filter="edge" aria-pressed="false">Edge</button><button type="button" data-filter="failed" aria-pressed="false">Failed</button>
+</div>
+<article class="card scenario" id="s-01" data-type="positive" data-failed="false">
+  <header><h3>01 · Invite a member by email</h3><span class="b t-positive">POSITIVE</span><span class="b ok">PASS</span><span class="chip">00:12</span></header>
+  
+  <div class="player">
+    <video controls playsinline preload="metadata" aria-label="Video: Invite a member by email"><source src="media/01-invite-member.webm" type="video/webm"></video>
+    <ol class="chapters" aria-label="Video chapters"><li><button type="button" data-seek="0"><time>00:00</time><span>1. Open the team page</span><span class="b ok">PASS</span></button></li><li><button type="button" data-seek="2.3"><time>00:02</time><span>2. Fill email and role, then send</span><span class="b ok">PASS</span></button></li><li><button type="button" data-seek="10.2"><time>00:10</time><span>3. The invite appears in the pending list</span><span class="b ok">PASS</span></button></li></ol>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Result</th><th>Verified by</th><th>Screenshot</th></tr></thead>
+  <tbody><tr>
+  <td>1</td>
+  <td><b>Open the team page</b><br><span class="ac">TASK-101#AC1</span></td>
+  <td>The invite form and the pending list are shown.</td>
+  <td>Form and pending list are visible.</td>
+  <td><span class="b ok">PASS</span></td>
+  <td>UI</td>
+  <td><img class="thumb" loading="lazy" src="media/01-invite-member-s01.jpg" alt="Step 1: Open the team page"></td>
+</tr><tr>
+  <td>2</td>
+  <td><b>Fill email and role, then send</b><br><span class="ac">TASK-101#AC1</span></td>
+  <td>A success message names the invited email.</td>
+  <td>Invite sent to demo-invite-877386@yopmail.com.</td>
+  <td><span class="b ok">PASS</span></td>
+  <td>UI</td>
+  <td><img class="thumb" loading="lazy" src="media/01-invite-member-s02.jpg" alt="Step 2: Fill email and role, then send"></td>
+</tr><tr>
+  <td>3</td>
+  <td><b>The invite appears in the pending list</b><br><span class="ac">TASK-101#AC2</span></td>
+  <td>The new email is listed with the chosen role.</td>
+  <td>demo-invite-877386@yopmail.com (editor) is listed.</td>
+  <td><span class="b ok">PASS</span></td>
+  <td>UI</td>
+  <td><img class="thumb" loading="lazy" src="media/01-invite-member-s03.jpg" alt="Step 3: The invite appears in the pending list"></td>
+</tr></tbody></table></div>
+</article>
+<article class="card scenario" id="s-02" data-type="negative" data-failed="false">
+  <header><h3>02 · Reject an invalid email</h3><span class="b t-negative">NEGATIVE</span><span class="b ok">PASS</span><span class="chip">00:05</span></header>
+  
+  <div class="player">
+    <video controls playsinline preload="metadata" aria-label="Video: Reject an invalid email"><source src="media/02-invite-invalid-email.webm" type="video/webm"></video>
+    <ol class="chapters" aria-label="Video chapters"><li><button type="button" data-seek="0"><time>00:00</time><span>1. Send the form with a malformed email</span><span class="b ok">PASS</span></button></li></ol>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Result</th><th>Verified by</th><th>Screenshot</th></tr></thead>
+  <tbody><tr>
+  <td>1</td>
+  <td><b>Send the form with a malformed email</b><br><span class="ac">TASK-101#AC3</span></td>
+  <td>The API answers 422 and the page shows a validation error. Nothing is added to the list.</td>
+  <td>Error shown: &quot;Enter a valid email address.&quot;. List unchanged (1 rows).</td>
+  <td><span class="b ok">PASS</span></td>
+  <td>UI</td>
+  <td><img class="thumb" loading="lazy" src="media/02-invite-invalid-email-s01.jpg" alt="Step 1: Send the form with a malformed email"></td>
+</tr></tbody></table></div>
+</article>
+<article class="card scenario" id="s-03" data-type="negative" data-failed="false">
+  <header><h3>03 · Reject a duplicate invite</h3><span class="b t-negative">NEGATIVE</span><span class="b ok">PASS</span><span class="chip">00:06</span></header>
+  
+  <div class="player">
+    <video controls playsinline preload="metadata" aria-label="Video: Reject a duplicate invite"><source src="media/03-invite-duplicate.webm" type="video/webm"></video>
+    <ol class="chapters" aria-label="Video chapters"><li><button type="button" data-seek="0"><time>00:00</time><span>1. Invite an email that already has a pending invite</span><span class="b ok">PASS</span></button></li></ol>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Result</th><th>Verified by</th><th>Screenshot</th></tr></thead>
+  <tbody><tr>
+  <td>1</td>
+  <td><b>Invite an email that already has a pending invite</b><br><span class="ac">TASK-101#AC3</span></td>
+  <td>The API answers 409 and the page explains that an invite is already pending.</td>
+  <td>This person already has a pending invite.</td>
+  <td><span class="b ok">PASS</span></td>
+  <td>UI</td>
+  <td><img class="thumb" loading="lazy" src="media/03-invite-duplicate-s01.jpg" alt="Step 1: Invite an email that already has a pending invite"></td>
+</tr></tbody></table></div>
+</article>
+<article class="card scenario" id="s-04" data-type="edge" data-failed="false">
+  <header><h3>04 · Invite form at 375px width</h3><span class="b t-edge">EDGE</span><span class="b ok">PASS</span><span class="chip">00:02</span></header>
+  
+  <div class="player">
+    <video controls playsinline preload="metadata" aria-label="Video: Invite form at 375px width"><source src="media/04-invite-mobile-375.webm" type="video/webm"></video>
+    <ol class="chapters" aria-label="Video chapters"><li><button type="button" data-seek="0"><time>00:00</time><span>1. Open the team page on a phone-sized viewport</span><span class="b ok">PASS</span></button></li></ol>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Result</th><th>Verified by</th><th>Screenshot</th></tr></thead>
+  <tbody><tr>
+  <td>1</td>
+  <td><b>Open the team page on a phone-sized viewport</b><br><span class="ac">TASK-101#AC1</span></td>
+  <td>No horizontal scroll, the send button is fully visible.</td>
+  <td>No horizontal scroll at 375px.</td>
+  <td><span class="b ok">PASS</span></td>
+  <td>UI</td>
+  <td><img class="thumb" loading="lazy" src="media/04-invite-mobile-375-s01.jpg" alt="Step 1: Open the team page on a phone-sized viewport"></td>
+</tr></tbody></table></div>
+</article>
+
+<h2 id="problems">Problems found</h2>
+<p class="empty">No console error and no unexpected 4xx/5xx response during the run.</p>
+
+<h2 id="regressions">Regression catalog</h2>
+<p class="empty">No bug was fixed during this work.</p>
+</main></div>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+document.querySelectorAll('.scenario').forEach((sc) => {
+  const video = sc.querySelector('video'); const buttons = [...sc.querySelectorAll('.chapters button')];
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const seek = () => { video.currentTime = Math.min(Number(b.dataset.seek), video.duration || Infinity); video.play().catch(() => {}); };
+    if (video.readyState >= 1) seek(); else { video.addEventListener('loadedmetadata', seek, { once: true }); video.load(); }
+  }));
+  video.addEventListener('timeupdate', () => {
+    const current = buttons.findLast((b) => Number(b.dataset.seek) <= video.currentTime);
+    buttons.forEach((b) => b.classList.toggle('now', b === current));
+  });
+});
+document.querySelectorAll('.filters button').forEach((btn) => btn.addEventListener('click', () => {
+  document.querySelectorAll('.filters button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  const f = btn.dataset.filter;
+  document.querySelectorAll('.scenario').forEach((sc) => { sc.hidden = !(f === 'all' || (f === 'failed' ? sc.dataset.failed === 'true' : sc.dataset.type === f)); });
+}));
+const zoom = document.getElementById('zoom');
+document.querySelectorAll('.thumb').forEach((img) => img.addEventListener('click', () => { zoom.querySelector('img').src = img.src; zoom.showModal(); }));
+zoom.addEventListener('click', () => zoom.close());
+</script></body></html>

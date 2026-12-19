@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(diskutil info *)",
+      "Bash(sudo find *)",
+      "Read(//Library/Developer/CoreSimulator/**)"
+    ]
+  }
+}

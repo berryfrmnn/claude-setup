@@ -1,0 +1,30 @@
+{
+  "id": "04",
+  "slug": "invite-mobile-375",
+  "title": "Invite form at 375px width",
+  "type": "edge",
+  "duration": 2.3,
+  "video": "media/04-invite-mobile-375.webm",
+  "viewport": {
+    "width": 375,
+    "height": 812
+  },
+  "steps": [
+    {
+      "n": 1,
+      "title": "Open the team page on a phone-sized viewport",
+      "expected": "No horizontal scroll, the send button is fully visible.",
+      "actual": "No horizontal scroll at 375px.",
+      "pass": true,
+      "t": 0,
+      "ac": [
+        "TASK-101#AC1"
+      ],
+      "verifiedBy": "UI",
+      "screenshot": "media/04-invite-mobile-375-s01.jpg"
+    }
+  ],
+  "problems": [],
+  "fatal": null,
+  "recordedAt": "2026-12-19T14:01:49.009Z"
+}

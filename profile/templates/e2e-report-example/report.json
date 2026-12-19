@@ -1,0 +1,107 @@
+{
+  "title": "Invite team member (example)",
+  "summary": "Example report produced by the bundled demo app. It shows the standard shape: AC coverage, a video with chapters per scenario, a screenshot per step.",
+  "environment": "local demo app",
+  "date": "2026-12-19",
+  "build": "example",
+  "tester": "agent",
+  "evidence": "demo-invite-877386@yopmail.com",
+  "tasks": [
+    {
+      "id": "TASK-101",
+      "title": "Invite team member by email",
+      "url": "",
+      "ac": [
+        "An admin can invite a member by entering an email and a role.",
+        "The invited email appears in the pending list with its role.",
+        "An invalid or already invited email is rejected with a clear message.",
+        "The invite expires after 7 days."
+      ]
+    }
+  ],
+  "branches": [
+    {
+      "role": "feature",
+      "name": "feat/team-invite"
+    },
+    {
+      "role": "dev",
+      "name": "team-invite-devv2"
+    },
+    {
+      "role": "staging",
+      "name": "team-invite-staging"
+    }
+  ],
+  "attention": [
+    {
+      "audience": "Tech lead",
+      "level": "blocker",
+      "title": "AC4 (invite expires after 7 days) has no scenario",
+      "detail": "Expiry was not exercised, so it is unproven.",
+      "action": "Add a scenario with a backdated invite before release."
+    },
+    {
+      "audience": "VP / CTO",
+      "level": "decision",
+      "title": "One index is needed on production",
+      "detail": "Duplicate check scans the table without it.",
+      "action": "Approve and schedule the index before the feature flag opens."
+    },
+    {
+      "audience": "Stakeholder",
+      "level": "info",
+      "title": "Bulk invite is out of scope",
+      "detail": "Admins invite one email at a time in this release.",
+      "action": "None."
+    }
+  ],
+  "agentDecisions": [
+    {
+      "title": "Invites expire after 7 days",
+      "reason": "The task says \"expires\" without a number; 7 days matches the password reset link.",
+      "alternative": "3 days",
+      "impact": "Pending invites stay valid for a week.",
+      "reverse": "Change INVITE_TTL_DAYS, no migration needed.",
+      "action": "confirm"
+    },
+    {
+      "title": "Duplicate invite returns 409 instead of resending the email",
+      "reason": "Resending silently would let anyone trigger repeated emails to one address.",
+      "alternative": "Resend the existing invite",
+      "impact": "Admin must revoke, then invite again.",
+      "reverse": "One branch in the invite handler.",
+      "action": "decide"
+    },
+    {
+      "title": "Reused the existing email sender",
+      "reason": "No new service to run or monitor.",
+      "alternative": "A separate notification service",
+      "impact": "None for users.",
+      "reverse": "Not needed.",
+      "action": "none"
+    }
+  ],
+  "indexes": [
+    {
+      "table": "invitations",
+      "index": "(team_id, email, status)",
+      "query": "Duplicate check when sending an invite",
+      "dev": "exists",
+      "staging": "requested",
+      "production": "needed",
+      "owner": "Infra team"
+    },
+    {
+      "table": "invitations",
+      "index": "(token_hash) unique",
+      "query": "Accepting an invite by token",
+      "dev": "exists",
+      "staging": "exists",
+      "production": "needed",
+      "owner": "Infra team"
+    }
+  ],
+  "indexDoc": "docs/db-index/team-invite.md",
+  "regressions": []
+}

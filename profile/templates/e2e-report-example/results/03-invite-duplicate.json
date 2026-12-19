@@ -1,0 +1,30 @@
+{
+  "id": "03",
+  "slug": "invite-duplicate",
+  "title": "Reject a duplicate invite",
+  "type": "negative",
+  "duration": 6.7,
+  "video": "media/03-invite-duplicate.webm",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "steps": [
+    {
+      "n": 1,
+      "title": "Invite an email that already has a pending invite",
+      "expected": "The API answers 409 and the page explains that an invite is already pending.",
+      "actual": "This person already has a pending invite.",
+      "pass": true,
+      "t": 0,
+      "ac": [
+        "TASK-101#AC3"
+      ],
+      "verifiedBy": "UI",
+      "screenshot": "media/03-invite-duplicate-s01.jpg"
+    }
+  ],
+  "problems": [],
+  "fatal": null,
+  "recordedAt": "2026-12-19T14:01:45.934Z"
+}

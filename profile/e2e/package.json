@@ -1,0 +1,9 @@
+{
+  "name": "e2e-recorder",
+  "private": true,
+  "type": "module",
+  "description": "Records E2E scenarios as video + screenshots + results, and builds the HTML report.",
+  "dependencies": {
+    "playwright": "^1.49.0"
+  }
+}

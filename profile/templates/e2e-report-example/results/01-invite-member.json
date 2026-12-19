@@ -1,0 +1,56 @@
+{
+  "id": "01",
+  "slug": "invite-member",
+  "title": "Invite a member by email",
+  "type": "positive",
+  "duration": 12.3,
+  "video": "media/01-invite-member.webm",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "steps": [
+    {
+      "n": 1,
+      "title": "Open the team page",
+      "expected": "The invite form and the pending list are shown.",
+      "actual": "Form and pending list are visible.",
+      "pass": true,
+      "t": 0,
+      "ac": [
+        "TASK-101#AC1"
+      ],
+      "verifiedBy": "UI",
+      "screenshot": "media/01-invite-member-s01.jpg"
+    },
+    {
+      "n": 2,
+      "title": "Fill email and role, then send",
+      "expected": "A success message names the invited email.",
+      "actual": "Invite sent to demo-invite-877386@yopmail.com.",
+      "pass": true,
+      "t": 2.3,
+      "ac": [
+        "TASK-101#AC1"
+      ],
+      "verifiedBy": "UI",
+      "screenshot": "media/01-invite-member-s02.jpg"
+    },
+    {
+      "n": 3,
+      "title": "The invite appears in the pending list",
+      "expected": "The new email is listed with the chosen role.",
+      "actual": "demo-invite-877386@yopmail.com (editor) is listed.",
+      "pass": true,
+      "t": 10.2,
+      "ac": [
+        "TASK-101#AC2"
+      ],
+      "verifiedBy": "UI",
+      "screenshot": "media/01-invite-member-s03.jpg"
+    }
+  ],
+  "problems": [],
+  "fatal": null,
+  "recordedAt": "2026-12-19T14:01:31.364Z"
+}

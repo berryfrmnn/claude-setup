@@ -1,0 +1,190 @@
+#!/usr/bin/env node
+// Builds <report-folder>/index.html from report.json (meta, tasks, regressions) and results/*.json (recorder output).
+// Usage: node build-report.mjs <report-folder>
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const out = resolve(process.argv[2] ?? '.');
+const metaFile = join(out, 'report.json');
+if (!existsSync(metaFile)) { console.error(`Missing ${metaFile}. See README.md for its shape.`); process.exit(1); }
+const meta = JSON.parse(readFileSync(metaFile, 'utf8'));
+const resultsDir = join(out, 'results');
+const scenarios = (existsSync(resultsDir) ? readdirSync(resultsDir) : []).filter((f) => f.endsWith('.json')).sort()
+  .map((f) => JSON.parse(readFileSync(join(resultsDir, f), 'utf8')));
+if (!scenarios.length) { console.error(`No results in ${resultsDir}. Run the scenario files first.`); process.exit(1); }
+
+const e = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+const allSteps = scenarios.flatMap((s) => s.steps.map((st) => ({ ...st, scenario: s })));
+const count = (v) => allSteps.filter((s) => s.pass === v).length;
+const total = { pass: count(true), fail: count(false), skip: count(null) };
+const problems = scenarios.flatMap((s) => s.problems.map((p) => ({ ...p, scenario: s })));
+const badge = (pass) => pass === true ? '<span class="b ok">PASS</span>' : pass === false ? '<span class="b bad">FAIL</span>' : '<span class="b skip">SKIP</span>';
+const scenarioStatus = (s) => s.fatal || s.steps.some((x) => x.pass === false) ? false : s.steps.every((x) => x.pass === null) ? null : true;
+const taskLink = (t) => t.url ? `<a href="${e(t.url)}" target="_blank" rel="noopener">${e(t.id)}</a>` : e(t.id);
+
+// AC coverage: a step proves an AC by listing its key, "<task id>#AC<number>".
+const coverage = (meta.tasks ?? []).flatMap((task) => (task.ac ?? []).map((text, i) => {
+  const key = `${task.id}#AC${i + 1}`;
+  const hits = allSteps.filter((s) => s.ac.includes(key));
+  const types = [...new Set(hits.map((h) => h.scenario.type))];
+  const status = !hits.length ? 'gap' : hits.some((h) => h.pass === false) ? 'fail' : hits.some((h) => h.pass === true) ? 'pass' : 'skip';
+  return { task, key, n: i + 1, text, hits, types, status };
+}));
+const idxBadge = (v) => v === 'exists' ? '<span class="b ok">EXISTS</span>' : v === 'needed' ? '<span class="b bad">NEEDED</span>' : v === 'requested' ? '<span class="b gap">REQUESTED</span>' : '<span class="b skip">NOT CHECKED</span>';
+const covBadge = { pass: '<span class="b ok">PROVEN</span>', fail: '<span class="b bad">FAILED</span>', skip: '<span class="b skip">SKIPPED</span>', gap: '<span class="b gap">NO SCENARIO</span>' };
+
+const css = `
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5b6675;--line:#e2e6ec;--brand:#2563eb;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#92400e;--warnbg:#fef3c7;--skipbg:#e5e7eb}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+a{color:var(--brand)}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1400px;margin:0 auto}
+.toc{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:24px 16px;border-right:1px solid var(--line);font-size:13.5px}
+.toc b{display:block;margin:14px 0 6px;color:var(--mute);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.toc a{display:block;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none}
+.toc a:hover{background:#e8edf5}
+main{padding:32px 36px 80px;min-width:0}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:20px;margin:44px 0 14px;padding-top:8px}h3{font-size:16px;margin:0 0 4px}
+.lede{color:var(--mute);margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.stat b{display:block;font-size:26px;line-height:1.1}.stat span{color:var(--mute);font-size:13px}
+.stat.ok b{color:var(--ok)}.stat.bad b{color:var(--bad)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;background:#fafbfc}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.b{display:inline-block;border-radius:6px;padding:1px 8px;font-size:11.5px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.b.ok{background:var(--okbg);color:var(--ok)}.b.bad{background:var(--badbg);color:var(--bad)}.b.skip{background:var(--skipbg);color:#374151}.b.gap{background:var(--warnbg);color:var(--warn)}
+.b.lv-blocker{background:var(--badbg);color:var(--bad)}.b.lv-decision{background:var(--warnbg);color:var(--warn)}.b.lv-info{background:#dbeafe;color:#1d4ed8}
+.b.act-none{background:var(--skipbg);color:#374151}.b.act-confirm{background:#dbeafe;color:#1d4ed8}.b.act-decide{background:var(--warnbg);color:var(--warn)}
+.branches{margin:0 0 12px}.chip.branch{display:inline-flex;align-items:center;gap:6px;border:0;padding:5px 12px;font-size:13px;background:#ede9fe;color:#5b21b6}.chip.branch b{text-transform:uppercase;font-size:10.5px;letter-spacing:.06em;opacity:.8}.chip.branch code{background:none;color:inherit;font-weight:700;font-size:13px;padding:0}.chip.branch.r-feature{background:#ede9fe;color:#5b21b6}.chip.branch.r-dev{background:#dbeafe;color:#1d4ed8}.chip.branch.r-staging{background:#fef3c7;color:#92400e}.chip.branch.r-production{background:#dcfce7;color:#15803d}.chip.gapchip{background:var(--warnbg);color:var(--warn)}
+.b.t-positive{background:#dbeafe;color:#1d4ed8}.b.t-negative{background:#fae8ff;color:#86198f}.b.t-edge{background:#ffedd5;color:#9a3412}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.filters button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 14px;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.scenario header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-bottom:16px}
+video{width:100%;border-radius:10px;background:#000;display:block}
+.chapters{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.chapters button{display:flex;gap:8px;width:100%;text-align:left;font:inherit;font-size:13px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 10px;cursor:pointer}
+.chapters button:hover{background:#f1f5f9}.chapters button.now{background:#dbeafe}
+.chapters time{color:var(--mute);font-variant-numeric:tabular-nums}
+.thumb{width:150px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.ac{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:5px;padding:0 6px;font-size:12px;margin:0 4px 2px 0;white-space:nowrap}
+dialog{border:0;padding:0;border-radius:10px;max-width:94vw}dialog::backdrop{background:rgba(0,0,0,.7)}dialog img{display:block;max-width:94vw;max-height:90vh}
+.empty{color:var(--mute);font-style:italic}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}.player{grid-template-columns:1fr}main{padding:20px 16px 60px}}
+`;
+
+const stepRow = (s, st) => `<tr>
+  <td>${st.n}</td>
+  <td><b>${e(st.title)}</b><br>${st.ac.map((a) => `<span class="ac">${e(a)}</span>`).join('')}</td>
+  <td>${e(st.expected)}</td>
+  <td>${e(st.actual)}</td>
+  <td>${badge(st.pass)}</td>
+  <td>${e(st.verifiedBy)}</td>
+  <td>${st.screenshot ? `<img class="thumb" loading="lazy" src="${e(st.screenshot)}" alt="Step ${st.n}: ${e(st.title)}">` : '<span class="empty">none</span>'}</td>
+</tr>`;
+
+const scenarioHtml = (s) => `<article class="card scenario" id="s-${e(s.id)}" data-type="${e(s.type)}" data-failed="${scenarioStatus(s) === false}">
+  <header><h3>${e(s.id)} · ${e(s.title)}</h3><span class="b t-${e(s.type)}">${e(s.type.toUpperCase())}</span>${badge(scenarioStatus(s))}<span class="chip">${mmss(s.duration)}</span></header>
+  ${s.fatal ? `<p><span class="b bad">SCENARIO ERROR</span> ${e(s.fatal)}</p>` : ''}
+  <div class="player">
+    <video controls playsinline preload="metadata" aria-label="Video: ${e(s.title)}"><source src="${e(s.video)}" type="video/webm"></video>
+    <ol class="chapters" aria-label="Video chapters">${s.steps.map((st) => `<li><button type="button" data-seek="${st.t}"><time>${mmss(st.t)}</time><span>${st.n}. ${e(st.title)}</span>${badge(st.pass)}</button></li>`).join('')}</ol>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Result</th><th>Verified by</th><th>Screenshot</th></tr></thead>
+  <tbody>${s.steps.map((st) => stepRow(s, st)).join('')}</tbody></table></div>
+</article>`;
+
+const html = `<!doctype html>
+<html lang="${e(meta.lang ?? 'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E2E Report · ${e(meta.title)}</title><style>${css}</style></head><body><div class="layout">
+<nav class="toc" aria-label="Contents">
+  <b>Report</b><a href="#summary">Summary</a><a href="#attention">Needs attention</a><a href="#agent-decisions">Decisions the agent made</a><a href="#indexes">Database indexes</a><a href="#coverage">Tasks and AC coverage</a><a href="#scenarios">Scenarios</a><a href="#problems">Problems found</a><a href="#regressions">Regression catalog</a>
+  <b>Scenarios</b>${scenarios.map((s) => `<a href="#s-${e(s.id)}">${e(s.id)} · ${e(s.title)}</a>`).join('')}
+</nav>
+<main>
+<header id="summary">
+  <h1>E2E Report · ${e(meta.title)}</h1>
+  <p class="lede">${e(meta.summary ?? '')}</p>
+  <div class="chips branches" aria-label="Branches">${(meta.branches ?? []).map((b) => `<span class="chip branch r-${e(String(b.role ?? 'branch').toLowerCase().replace(/[^a-z]/g, ''))}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 0-2.5 1.58v6.34a1.75 1.75 0 1 0 1.5 0V8.5h4.25A2.75 2.75 0 0 0 11 5.83a1.75 1.75 0 1 0-1.5-.02A1.25 1.25 0 0 1 8.25 7H4V4.83c.6-.28 1-.88 1-1.58Z"/></svg><b>${e(b.role ?? 'branch')}</b><code>${e(b.name)}</code></span>`).join('') || '<span class="chip gapchip">Branch not recorded</span>'}</div>
+  <div class="chips">
+    ${[['Environment', meta.environment], ['Date', meta.date], ['Build', meta.build], ['Tester', meta.tester], ['Evidence', meta.evidence]].filter(([, v]) => v).map(([k, v]) => `<span class="chip"><b>${k}:</b> ${e(v)}</span>`).join('')}
+  </div>
+  <div class="stats">
+    <div class="stat"><b>${scenarios.length}</b><span>scenarios (${['positive', 'negative', 'edge'].map((t) => `${scenarios.filter((s) => s.type === t).length} ${t}`).join(', ')})</span></div>
+    <div class="stat ok"><b>${total.pass}</b><span>steps passed</span></div>
+    <div class="stat ${total.fail ? 'bad' : ''}"><b>${total.fail}</b><span>steps failed</span></div>
+    <div class="stat"><b>${total.skip}</b><span>steps skipped</span></div>
+    <div class="stat ${problems.length ? 'bad' : ''}"><b>${problems.length}</b><span>console / request problems</span></div>
+    <div class="stat ${coverage.some((c) => c.status !== 'pass') ? 'bad' : 'ok'}"><b>${coverage.filter((c) => c.status === 'pass').length}/${coverage.length}</b><span>acceptance criteria proven</span></div>
+  </div>
+</header>
+
+<h2 id="attention">Needs attention (tech lead, VP, CTO, stakeholders)</h2>
+${(meta.attention ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>For</th><th>Level</th><th>What</th><th>Why it matters</th><th>Action needed</th></tr></thead><tbody>
+${meta.attention.map((a) => `<tr><td><b>${e(a.audience)}</b></td><td><span class="b lv-${e(a.level ?? 'info')}">${e((a.level ?? 'info').toUpperCase())}</span></td><td>${e(a.title)}</td><td>${e(a.detail)}</td><td>${e(a.action)}</td></tr>`).join('')}</tbody></table></div>`
+  : '<p class="empty">Nothing needs a decision or follow-up from leadership.</p>'}
+
+<h2 id="agent-decisions">Decisions the agent made</h2>
+${(meta.agentDecisions ?? []).length ? `<p class="lede">Choices taken without asking. Review each one: the last column says what is expected from you.</p>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Decision</th><th>Why</th><th>Alternative rejected</th><th>Impact</th><th>How to reverse</th><th>Your action</th></tr></thead><tbody>
+${meta.agentDecisions.map((d, i) => `<tr><td>D${i + 1}</td><td><b>${e(d.title)}</b></td><td>${e(d.reason)}</td><td>${e(d.alternative)}</td><td>${e(d.impact)}</td><td>${e(d.reverse)}</td><td><span class="b act-${e(d.action ?? 'none')}">${e((d.action ?? 'none').toUpperCase())}</span></td></tr>`).join('')}</tbody></table></div>`
+  : '<p class="empty">The agent made no decision on its own: every choice was the user\'s.</p>'}
+
+<h2 id="indexes">Database indexes</h2>
+${(meta.indexes ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>Table or collection</th><th>Index</th><th>Query it serves</th><th>Local / dev</th><th>Staging</th><th>Production</th><th>Created by</th></tr></thead><tbody>
+${meta.indexes.map((x) => `<tr><td><code>${e(x.table)}</code></td><td><code>${e(x.index)}</code></td><td>${e(x.query)}</td>${['dev', 'staging', 'production'].map((env) => `<td>${idxBadge(x[env])}</td>`).join('')}<td>${e(x.owner)}</td></tr>`).join('')}</tbody></table></div>
+<p class="lede">Detail: ${e(meta.indexDoc ?? 'docs/db-index/<feature>.md')}</p>`
+  : '<p class="empty">This work adds or changes no database query that needs an index.</p>'}
+
+<h2 id="coverage">Tasks and AC coverage</h2>
+${coverage.length ? `<div class="tablewrap"><table><thead><tr><th>Task</th><th>AC</th><th>Acceptance criterion (as written)</th><th>Proven by</th><th>Case types</th><th>Status</th></tr></thead><tbody>
+${coverage.map((c) => `<tr><td>${taskLink(c.task)}<br><small>${e(c.task.title)}</small></td><td>AC${c.n}</td><td>${e(c.text)}</td>
+<td>${c.hits.length ? [...new Set(c.hits.map((h) => h.scenario.id))].map((id) => `<a href="#s-${e(id)}">${e(id)}</a>`).join(', ') : '<span class="empty">no scenario</span>'}</td>
+<td>${c.types.map((t) => `<span class="b t-${e(t)}">${e(t.toUpperCase())}</span>`).join(' ')}</td><td>${covBadge[c.status]}</td></tr>`).join('')}
+</tbody></table></div>` : '<p class="empty">No tracker task was given for this work. Criteria were derived from the request.</p>'}
+
+<h2 id="scenarios">Scenarios</h2>
+<div class="filters" role="group" aria-label="Filter scenarios">
+  ${['all', 'positive', 'negative', 'edge', 'failed'].map((f, i) => `<button type="button" data-filter="${f}" aria-pressed="${i === 0}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}
+</div>
+${scenarios.map(scenarioHtml).join('\n')}
+
+<h2 id="problems">Problems found</h2>
+${problems.length ? `<div class="tablewrap"><table><thead><tr><th>Scenario</th><th>Step</th><th>Kind</th><th>Detail</th></tr></thead><tbody>
+${problems.map((p) => `<tr><td><a href="#s-${e(p.scenario.id)}">${e(p.scenario.id)}</a></td><td>${p.step}</td><td>${e(p.kind)}</td><td><code>${e(p.text)}</code></td></tr>`).join('')}</tbody></table></div>`
+  : '<p class="empty">No console error and no unexpected 4xx/5xx response during the run.</p>'}
+
+<h2 id="regressions">Regression catalog</h2>
+${(meta.regressions ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>Bug</th><th>Trigger</th><th>Symptom</th><th>Root cause</th><th>Expected behavior</th><th>Scenario</th></tr></thead><tbody>
+${meta.regressions.map((r) => `<tr><td>${e(r.title)}</td><td>${e(r.trigger)}</td><td>${e(r.symptom)}</td><td>${e(r.rootCause)}</td><td>${e(r.expected)}</td><td>${r.scenario ? `<a href="#s-${e(r.scenario)}">${e(r.scenario)}</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+  : '<p class="empty">No bug was fixed during this work.</p>'}
+</main></div>
+<dialog id="zoom"><img alt=""></dialog>
+<script>
+document.querySelectorAll('.scenario').forEach((sc) => {
+  const video = sc.querySelector('video'); const buttons = [...sc.querySelectorAll('.chapters button')];
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const seek = () => { video.currentTime = Math.min(Number(b.dataset.seek), video.duration || Infinity); video.play().catch(() => {}); };
+    if (video.readyState >= 1) seek(); else { video.addEventListener('loadedmetadata', seek, { once: true }); video.load(); }
+  }));
+  video.addEventListener('timeupdate', () => {
+    const current = buttons.findLast((b) => Number(b.dataset.seek) <= video.currentTime);
+    buttons.forEach((b) => b.classList.toggle('now', b === current));
+  });
+});
+document.querySelectorAll('.filters button').forEach((btn) => btn.addEventListener('click', () => {
+  document.querySelectorAll('.filters button').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  const f = btn.dataset.filter;
+  document.querySelectorAll('.scenario').forEach((sc) => { sc.hidden = !(f === 'all' || (f === 'failed' ? sc.dataset.failed === 'true' : sc.dataset.type === f)); });
+}));
+const zoom = document.getElementById('zoom');
+document.querySelectorAll('.thumb').forEach((img) => img.addEventListener('click', () => { zoom.querySelector('img').src = img.src; zoom.showModal(); }));
+zoom.addEventListener('click', () => zoom.close());
+</script></body></html>`;
+
+writeFileSync(join(out, 'index.html'), html);
+console.log(`Wrote ${join(out, 'index.html')}: ${scenarios.length} scenarios, ${total.pass} passed, ${total.fail} failed, ${total.skip} skipped, ${coverage.filter((c) => c.status === 'gap').length} AC without a scenario.`);

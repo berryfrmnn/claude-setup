@@ -1,0 +1,30 @@
+{
+  "id": "02",
+  "slug": "invite-invalid-email",
+  "title": "Reject an invalid email",
+  "type": "negative",
+  "duration": 5.9,
+  "video": "media/02-invite-invalid-email.webm",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "steps": [
+    {
+      "n": 1,
+      "title": "Send the form with a malformed email",
+      "expected": "The API answers 422 and the page shows a validation error. Nothing is added to the list.",
+      "actual": "Error shown: \"Enter a valid email address.\". List unchanged (1 rows).",
+      "pass": true,
+      "t": 0,
+      "ac": [
+        "TASK-101#AC3"
+      ],
+      "verifiedBy": "UI",
+      "screenshot": "media/02-invite-invalid-email-s01.jpg"
+    }
+  ],
+  "problems": [],
+  "fatal": null,
+  "recordedAt": "2026-12-19T14:01:38.256Z"
+}
