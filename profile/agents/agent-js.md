@@ -55,6 +55,8 @@ Before building or changing any trigger with a chevron or any panel that opens f
 
 ### Other mandatory skills
 
+**`emil:pick-ui-library`** (plugin) before hand-rolling a dropdown, dialog, toast, or drag interaction, and **`emil:break-ui`** before calling a component done: it feeds the component worst-case data (long names, empty lists, huge counts). **`emil:mobile-native`** for anything used on a phone.
+
 **`frontend-design:frontend-design`** (plugin) before building a new screen or reshaping an existing one, for visual direction. The project's design system still comes first; substantial design work goes to `agent-ui-ux`.
 
 **`security-best-practices`** before writing code that touches user input, authentication, a Server Action, a route handler, or an outbound API call. Open the matching file: `javascript-typescript-react-web-frontend-security.md` for the React side, `javascript-typescript-nextjs-web-server-security.md` for the Next.js server side. Writing it securely from the start is cheaper than patching it after `agent-security` finds it.

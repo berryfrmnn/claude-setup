@@ -42,8 +42,8 @@ Claude lists these again at the end of the install.
 | `templates/e2e-report-example/` | An example E2E report with video, chapters, and screenshots |
 | `e2e/` | The E2E recorder (`recorder.mjs`) and the report builder (`build-report.mjs`). One run produces video, screenshots, and a result per step. See `e2e/README.md` |
 | `agents/` | 9 specialist agents: Go, JS, Python, Flutter, UI/UX, design UI review, QA, security, technical writer |
-| `skills/` | 29 skills (React, Go, Python, Flutter, Playwright, test cases, security) |
-| `settings.json` | Model, statusline, git guard hook, rtk hook, 5 plugins |
+| `skills/` | 29 skills (React, Go, Python, Flutter, Playwright, test cases, security), plus `generate-icons` cloned from its own repository |
+| `settings.json` | Model, statusline, git guard hook, rtk hook, 7 plugins |
 | `hooks/guard-git-push.sh` | Rejects force pushes and direct pushes to protected branches |
 | `mcp-servers.example.json` | `chrome-devtools` and `playwright` (required), `clickup` (recommended), two optional ones |
 
@@ -76,6 +76,21 @@ Want to change a template? Ask Claude to edit `templates/design-brief.html` or `
 | **Design brief** (`docs/<feature>/index.html`) | Before a feature is built | What we build and why |
 | **Feature Map** (`docs/maps/<feature>.md`) | Before touching existing code | Where the feature lives today |
 | **E2E report** (`docs/reports/<FEATURE>/index.html`) | After the implementation is tested | Is it proven to work |
+
+## Third-party plugins and skills
+
+The installer adds these from their own repositories. They are not copied into this repo, so their licences stay with their authors and updates come from the source.
+
+| Name | Source | Licence | Used for |
+|---|---|---|---|
+| `superpowers`, `frontend-design`, `code-simplifier` | `anthropics/claude-plugins-official` | see source | Brainstorming and subagent work, visual direction, simplifying code |
+| `diagram-design` | `cathrynlavery/diagram-design` | see source | Diagrams in briefs and docs |
+| `ponytail` | `DietrichGebert/ponytail` | see source | Choosing the smallest solution that works |
+| `emil` | `emilkowalski/skills` | MIT | Worst-case data, layout shift, native feel on phones, UI library choice, motion |
+| `impeccable` | `pbakaus/impeccable` | Apache-2.0 | UI audit, critique, hardening. It installs a hook that scans UI files the agent edits |
+| `generate-icons` (skill) | `sergiobanhos/generate-icons` | MIT | An original icon set matched to the design system |
+
+These run other people's code on your machine. Read a plugin's repository before trusting it, and remove one with `claude plugin uninstall <name>` if you do not want it.
 
 ## Notes
 

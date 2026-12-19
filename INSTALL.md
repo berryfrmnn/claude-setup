@@ -91,7 +91,7 @@ bash install.sh                    # into ~/.claude
 # or: bash install.sh ~/.claude-<name>   only if the user picked a new profile
 ```
 
-The installer copies `AGENTS.md`, `CLAUDE.md` (pointer), `docs/` (rule detail), `settings.json`, the statusline, `agents/`, `skills/`, `hooks/`, `templates/`, and `e2e/`, replaces the `__CONFIG_DIR__` token with the real path, then **installs the five plugins** and the `playwright` package for the E2E recorder. A file that does not exist yet is installed directly. A file that exists with different content is written as `<file>.shared`. The report at the end of the output is the work list for Step 4.
+The installer copies `AGENTS.md`, `CLAUDE.md` (pointer), `docs/` (rule detail), `settings.json`, the statusline, `agents/`, `skills/`, `hooks/`, `templates/`, and `e2e/`, replaces the `__CONFIG_DIR__` token with the real path, then **installs the seven plugins**, clones the `generate-icons` skill, and installs the `playwright` package for the E2E recorder. A file that does not exist yet is installed directly. A file that exists with different content is written as `<file>.shared`. The report at the end of the output is the work list for Step 4.
 
 ## Step 4: merge the conflicts, following the Step 2 answers
 
@@ -122,13 +122,13 @@ brew install jq rtk gh node     # macOS
 
 `rtk` is required because `settings.json` installs the hook `rtk hook claude`. Without rtk that hook fails on every Bash command.
 
-The plugins **were already installed by the installer** in Step 3 (five plugins: `superpowers`, `frontend-design`, `code-simplifier`, `diagram-design`, `ponytail`), so the user only has to restart at the end. Here, just prove it:
+The plugins **were already installed by the installer** in Step 3 (seven plugins: `superpowers`, `frontend-design`, `code-simplifier`, `diagram-design`, `ponytail`, `emil`, `impeccable`), so the user only has to restart at the end. Here, just prove it:
 
 ```bash
 claude plugin list
 ```
 
-All five must appear. `superpowers` is **required**: the rules use it for design brief brainstorming and parallel subagent work. If the installer reported `FAILED` for a plugin, install it again now with `claude plugin install <name>@<marketplace>` and put the error message in the report if it still fails. For a separate profile, prefix the `claude` commands with `CLAUDE_CONFIG_DIR=<profile path>`.
+All seven must appear. `impeccable` brings a hook that scans UI files the agent edits; tell the user in the final report. `superpowers` is **required**: the rules use it for design brief brainstorming and parallel subagent work. If the installer reported `FAILED` for a plugin, install it again now with `claude plugin install <name>@<marketplace>` and put the error message in the report if it still fails. For a separate profile, prefix the `claude` commands with `CLAUDE_CONFIG_DIR=<profile path>`.
 
 ## Step 6: MCP servers
 

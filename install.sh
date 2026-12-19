@@ -172,11 +172,11 @@ if command -v claude >/dev/null 2>&1; then
   echo "Installing plugins (needs internet):"
   export CLAUDE_CONFIG_DIR="$TARGET"
   [ "$TARGET" = "$HOME/.claude" ] && unset CLAUDE_CONFIG_DIR
-  for m in anthropics/claude-plugins-official cathrynlavery/diagram-design DietrichGebert/ponytail; do
+  for m in anthropics/claude-plugins-official cathrynlavery/diagram-design DietrichGebert/ponytail emilkowalski/skills pbakaus/impeccable; do
     claude plugin marketplace add "$m" >/dev/null 2>&1 || true   # a failure here usually means it is already added
   done
   INSTALLED_PLUGINS="$(claude plugin list 2>/dev/null || true)"
-  for p in superpowers@claude-plugins-official frontend-design@claude-plugins-official code-simplifier@claude-plugins-official diagram-design@diagram-design ponytail@ponytail; do
+  for p in superpowers@claude-plugins-official frontend-design@claude-plugins-official code-simplifier@claude-plugins-official diagram-design@diagram-design ponytail@ponytail emil@emilkowalski impeccable@impeccable; do
     if printf '%s' "$INSTALLED_PLUGINS" | grep -q "$p"; then
       echo "  present    $p"
     elif claude plugin install "$p" >/dev/null 2>&1; then
@@ -192,6 +192,16 @@ if command -v claude >/dev/null 2>&1; then
   fi
 else
   echo "Plugins: the 'claude' command was not found, plugins are not installed."
+fi
+echo
+
+# generate-icons is a third-party skill kept in its own repository, so it is cloned, not vendored.
+if [ -d "$TARGET/skills/generate-icons" ]; then
+  echo "Skill generate-icons: already present."
+elif git clone --quiet --depth 1 https://github.com/sergiobanhos/generate-icons "$TARGET/skills/generate-icons" 2>/dev/null; then
+  echo "Skill generate-icons: installed in $TARGET/skills/generate-icons."
+else
+  echo "Skill generate-icons: FAILED to clone. Run it yourself: git clone https://github.com/sergiobanhos/generate-icons $TARGET/skills/generate-icons"
 fi
 echo
 

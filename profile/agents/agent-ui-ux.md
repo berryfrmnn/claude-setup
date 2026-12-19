@@ -31,6 +31,9 @@ Read the matching one **before** you write, not after. If a skill contradicts wh
 - **`vercel-react-best-practices`**: when the UI is React or Next.js. Rendering, re-render, and bundle rules for the components you build.
 - **`flutter-build-responsive-layout`** and **`flutter-fix-layout-issues`**: when the UI is Flutter. Adaptive layouts, overflow and constraint errors.
 - **`flutter-add-widget-preview`**: when a Flutter component needs an interactive preview.
+- **`emil:pick-ui-library`** (plugin): before hand-rolling a dropdown, dialog, toast, or drag interaction. **`emil:break-ui`**: feed every component worst-case data before calling it done. **`emil:mobile-native`**: anything used on a phone. **`emil:fix-layout-shift`**: when content jumps on load. **`emil:emil-design-eng`** and the animation skills: when motion is part of the work.
+- **`impeccable`** (plugin): `/impeccable harden` for errors, overflow, and edge cases; `/impeccable polish` as a last pass. Its taste never overrides the project's design system.
+- **`generate-icons`**: only when the project has no icon set and the user asks for an original one. Otherwise use the project's icons.
 - **`diagram-design:diagram-design`** (plugin): diagrams inside a design brief.
 - **`playwright-best-practices`**: when you drive a browser to verify your own screens.
 

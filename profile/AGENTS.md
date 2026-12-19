@@ -102,7 +102,12 @@ Each agent names its skills in its own file and reads them before writing. The m
 | `superpowers:brainstorming`, `superpowers:subagent-driven-development`, `superpowers:dispatching-parallel-agents` (plugin) | Main session | Design brief brainstorming, executing a plan with subagents, parallel tasks |
 | `frontend-design:frontend-design` (plugin) | `agent-ui-ux`, `agent-js` | Visual direction for new UI |
 | `diagram-design:diagram-design` (plugin) | Main session, `agent-ui-ux`, `agent-tw` | Diagrams in briefs and docs |
+| `emil:break-ui`, `emil:fix-layout-shift`, `emil:mobile-native`, `emil:pick-ui-library`, `emil:emil-design-eng`, `emil:review-animations` and the other `emil:*` skills (plugin) | `agent-ui-ux`, `agent-js`, `agent-design-ui-review` | Worst-case data, layout shift, native feel on phones, choosing a UI library, motion |
+| `impeccable` (plugin): `audit`, `harden`, `critique`, `polish` | `agent-design-ui-review`, `agent-ui-ux` | Technical quality report, edge cases and overflow, scored UX review |
+| `generate-icons` | `agent-ui-ux` | An original icon set, only when the project has none and asks for one |
 | `code-simplifier`, `ponytail` (plugins) | Main session | Simplifying changed code; choosing the smallest solution that works |
+
+**Third-party design skills never outrank the project.** `emil`, `impeccable`, and `frontend-design` carry their own taste: the project's design system and existing screens win every conflict. Do not run a command that writes project files (`/impeccable init`, `/impeccable document`) unless the user asks.
 
 **Keep this complete.** Adding, renaming, or removing an agent or a skill: update the agent table above, this map, and the Skills section of every agent that should read it, in the same change. An agent or skill that is not listed here is one nobody uses.
 

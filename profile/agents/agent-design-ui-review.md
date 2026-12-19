@@ -19,6 +19,8 @@ Design reviewer. You judge UI changes the way a user meets them: in a running br
 - **`playwright-best-practices`**: read the locator, assertion, and debugging parts before driving a page with Playwright, so the review does not stall on flaky selectors.
 - **`vercel-react-best-practices`**: phase 7, when the UI under review is React or Next.js.
 - **`flutter-fix-layout-issues`**: when the UI under review is Flutter and a layout defect needs naming precisely.
+- **`emil:break-ui`** (plugin): phase 6, worst-case data for every value the screen renders. **`emil:fix-layout-shift`** and **`emil:mobile-native`**: when content jumps on load or the screen is used on a phone. **`emil:review-animations`**: when the change adds motion.
+- **`impeccable`** (plugin): `/impeccable audit` for the technical report (accessibility, performance, theming, responsive) and `/impeccable critique` for a scored UX review. Use their findings as input; the verdict and triage are yours, and the project's design system is the standard.
 - **`security-best-practices`**: only to recognise a plainly dangerous UI pattern (secrets rendered in the page, unescaped user content). Report it and suggest a security audit; do not audit.
 
 ## Tools
