@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installer setting Claude Code (macOS).
+# Installer setting Claude Code. Jalan di macOS, Linux, WSL, dan Windows (Git Bash).
 #
 # PRINSIP: script ini TIDAK PERNAH menghapus atau menimpa apa pun milikmu.
 # Kalau file tujuan sudah ada, versi baru ditulis dengan akhiran ".shared"
@@ -25,6 +25,33 @@ else
   CONFIG_JSON="$TARGET/.claude.json"
 fi
 
+# Platform: menentukan saran perintah pasang dan bentuk path yang ditulis ke file.
+case "$(uname -s)" in
+  Darwin)               PLATFORM="macos";   PKG="brew install" ;;
+  Linux)                PLATFORM="linux";   PKG="sudo apt install"
+                        grep -qi microsoft /proc/version 2>/dev/null && PLATFORM="wsl"
+                        command -v dnf >/dev/null 2>&1 && PKG="sudo dnf install"
+                        command -v pacman >/dev/null 2>&1 && PKG="sudo pacman -S"
+                        command -v brew >/dev/null 2>&1 && PKG="brew install" ;;
+  MINGW*|MSYS*|CYGWIN*) PLATFORM="windows"; PKG="winget install" ;;
+  *)                    PLATFORM="unknown"; PKG="pasang" ;;
+esac
+
+# Path yang ditulis ke settings.json dan dokumen. Di Git Bash, /c/Users/... diubah menjadi C:/Users/...
+# supaya terbaca oleh bash maupun Node di Windows.
+WRITE_DIR="$TARGET"; WRITE_JSON="$CONFIG_JSON"
+if [ "$PLATFORM" = "windows" ] && command -v cygpath >/dev/null 2>&1; then
+  mkdir -p "$TARGET"
+  WRITE_DIR="$(cygpath -m "$TARGET")"; WRITE_JSON="$(cygpath -m "$CONFIG_JSON")"
+fi
+
+# File rc tempat alias ditulis, sesuai shell yang dipakai.
+case "${SHELL:-}" in
+  */zsh)  RC_FILE="~/.zshrc" ;;
+  */fish) RC_FILE="~/.config/fish/config.fish" ;;
+  *)      RC_FILE="~/.bashrc" ;;
+esac
+
 INSTALLED=()
 CONFLICTS=()
 
@@ -37,7 +64,7 @@ place() {
 
   tmp="$(mktemp)"
   if [ "$rewrite" = "rewrite" ]; then
-    sed -e "s|__CONFIG_DIR__|$TARGET|g" -e "s|__CONFIG_JSON__|$CONFIG_JSON|g" "$src" > "$tmp"
+    sed -e "s|__CONFIG_DIR__|$WRITE_DIR|g" -e "s|__CONFIG_JSON__|$WRITE_JSON|g" "$src" > "$tmp"
   else
     cat "$src" > "$tmp"
   fi
@@ -56,7 +83,7 @@ place() {
   rm -f "$tmp"
 }
 
-echo "Memasang setting ke: $TARGET"
+echo "Memasang setting ke: $TARGET  (platform: $PLATFORM)"
 echo
 
 # File yang mengandung path absolut -> perlu rewrite token
@@ -127,7 +154,7 @@ echo
 
 echo "Cek dependency:"
 for bin in jq git curl rtk node npx gh; do
-  if command -v "$bin" >/dev/null 2>&1; then echo "  ada     $bin"; else echo "  KURANG  $bin  (pasang: brew install $bin)"; fi
+  if command -v "$bin" >/dev/null 2>&1; then echo "  ada     $bin"; else echo "  KURANG  $bin  (pasang: $PKG $bin, lihat INSTALL.md bagian Platform)"; fi
 done
 echo
 if [ "$TARGET" != "$HOME/.claude" ]; then
@@ -135,12 +162,12 @@ if [ "$TARGET" != "$HOME/.claude" ]; then
   ALIAS_NAME="${ALIAS_NAME#.claude-}"         # contoh: coba
   [ -z "$ALIAS_NAME" ] && ALIAS_NAME="claude2"
   echo "PENTING: kamu memasang ke profil terpisah, jadi perintah 'claude' biasa TIDAK memakainya."
-  echo "Supaya bisa dipanggil, tambahkan sendiri satu baris ini ke ~/.zshrc:"
+  echo "Supaya bisa dipanggil, tambahkan sendiri satu baris ini ke $RC_FILE:"
   echo
   echo "    alias $ALIAS_NAME='CLAUDE_CONFIG_DIR=$TARGET claude'"
   echo
-  echo "Script ini sengaja tidak mengubah ~/.zshrc-mu. Setelah ditambahkan,"
-  echo "buka terminal baru atau jalankan: source ~/.zshrc"
+  echo "Script ini sengaja tidak mengubah file itu. Setelah ditambahkan,"
+  echo "buka terminal baru atau jalankan: source $RC_FILE"
   echo
 fi
 echo "Pengaman git: hook 'guard-git-push.sh' terpasang dan akan menolak force push"
@@ -149,7 +176,7 @@ echo "di-restart. Kalau kamu SUDAH punya blok \"hooks\" sendiri di settings.json
 echo "baru ada di settings.json.shared dan blok itu perlu kamu gabung manual."
 echo
 echo "rtk: hook 'rtk hook claude' meringkas output command supaya hemat token. Kalau rtk"
-echo "belum terpasang, pasang dulu: brew install rtk. Tanpa rtk, hook itu gagal di setiap"
+echo "belum terpasang, pasang dulu (lihat INSTALL.md bagian Platform). Tanpa rtk, hook itu gagal di setiap"
 echo "perintah Bash."
 echo
 # Plugin: dipasang langsung supaya user tinggal restart Claude Code. superpowers wajib (dipakai untuk
@@ -192,7 +219,7 @@ if command -v npm >/dev/null 2>&1; then
     echo "Perekam E2E: GAGAL memasang playwright. Jalankan sendiri: cd $TARGET/e2e && npm install"
   fi
 else
-  echo "Perekam E2E: npm tidak ada. Pasang Node.js (brew install node), lalu: cd $TARGET/e2e && npm install"
+  echo "Perekam E2E: npm tidak ada. Pasang Node.js, lalu: cd $TARGET/e2e && npm install"
 fi
 echo
 echo "Selesai. MCP server (chrome-devtools dan playwright wajib) dipasang lewat langkah di INSTALL.md,"

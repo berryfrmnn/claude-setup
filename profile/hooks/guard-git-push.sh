@@ -24,7 +24,7 @@ read -r -a PROTECTED <<<"${CLAUDE_PROTECTED_BRANCHES:-$PROTECTED_DEFAULT}"
 # Without jq this hook cannot read the payload. Fail open so the user's Bash tool does
 # not die with it, but be loud so it is obvious the safeguard is currently inactive.
 if ! command -v jq >/dev/null 2>&1; then
-  echo "[guard-git-push] WARNING: jq is not installed, force-push protection is NOT ACTIVE. Install it with: brew install jq" >&2
+  echo "[guard-git-push] WARNING: jq is not installed, force-push protection is NOT ACTIVE. Install jq with your package manager (brew, apt, dnf, winget)" >&2
   exit 0
 fi
 

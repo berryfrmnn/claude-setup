@@ -1,6 +1,6 @@
 # Paket Setting Claude Code (v2)
 
-Konfigurasi Claude Code siap pakai untuk macOS: aturan kerja tim, agent khusus, skill, template design brief, perekam E2E dengan video, statusline, plugin, dan MCP server.
+Konfigurasi Claude Code siap pakai untuk macOS, Linux, dan Windows (lewat WSL atau Git Bash): aturan kerja tim, agent khusus, skill, template design brief, perekam E2E dengan video, statusline, plugin, dan MCP server.
 
 ## Cara memasang
 
@@ -78,6 +78,7 @@ Mau mengubah template? Minta Claude mengubah `templates/design-brief.html` atau 
 ## Catatan
 
 - **Pakai langganan Claude, bukan API key.** Saat `/login` pilih "Claude account with subscription". Kalau header menampilkan "API Usage Billing", yang terpakai adalah API key.
-- **`rtk` wajib** (`brew install rtk`). Tanpa itu hook di `settings.json` gagal di setiap perintah Bash.
+- **`rtk` wajib** (cara pasang per OS ada di `INSTALL.md` bagian Platform). Tanpa itu hook di `settings.json` gagal di setiap perintah Bash. Kalau rtk tidak tersedia di OS kamu, Claude akan mencabut hook itu saat memasang.
+- **Platform:** paket ini diuji di macOS. Di Linux dan Windows script-nya memakai bash yang sama, tapi belum diuji langsung. Di Windows, pakai WSL (disarankan) atau Git Bash, bukan PowerShell atau CMD.
 - **Aturan khusus project** (lokasi dokumen, bahasa laporan, alur PR) tidak ada di paket ini. Tulis di `AGENTS.md` repo masing-masing. Kalau bertentangan dengan aturan global, aturan project yang menang.
 - Paket ini tidak memuat kredensial, riwayat percakapan, atau memori.

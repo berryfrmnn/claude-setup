@@ -10,7 +10,9 @@ Playwright is only the camera here. Find real selectors first by walking the flo
 cd __CONFIG_DIR__/e2e && npm install
 ```
 
-It uses the Google Chrome already installed (`channel: 'chrome'`), so no browser download is needed.
+It uses the Google Chrome already installed (`channel: 'chrome'`), so no browser download is needed. Works on macOS, Linux and Windows.
+
+On Windows, import the recorder as a URL: `file:///C:/Users/<name>/.claude/e2e/recorder.mjs`. Node does not accept a bare `C:/...` path in `import`.
 
 ## Try the example
 

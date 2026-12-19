@@ -1,6 +1,6 @@
 # Instruksi Pemasangan (untuk agent Claude Code)
 
-Halo Claude. Dokumen ini perintah kerja untukmu. User-mu menerima paket setting Claude Code dari rekan timnya dan ingin kamu memasangnya di MacBook ini sampai selesai.
+Halo Claude. Dokumen ini perintah kerja untukmu. User-mu menerima paket setting Claude Code dari rekan timnya dan ingin kamu memasangnya di mesin ini sampai selesai. Paket ini jalan di macOS, Linux, dan Windows.
 
 ## Langkah 0: ambil paketnya
 
@@ -11,6 +11,27 @@ git clone --depth 1 https://github.com/berryfrmnn/claude-setup "$(mktemp -d)/cla
 ```
 
 Sudah pernah di-clone: `git pull` di folder itu. Jangan menyalin isi file dari halaman web satu per satu, `install.sh` butuh seluruh folder `profile/`.
+
+## Platform: kenali dulu mesinnya
+
+Jalankan `uname -s` dan sesuaikan perintah di dokumen ini. Semua script di paket ini bash, jadi yang berbeda hanya cara memasang dependency dan beberapa path.
+
+| | macOS | Linux | Windows |
+|---|---|---|---|
+| Shell untuk menjalankan `install.sh` | Terminal | Terminal | **WSL** (disarankan) atau **Git Bash**. Bukan PowerShell atau CMD |
+| Folder profil | `~/.claude` | `~/.claude` | Git Bash: `~/.claude` = `C:\Users\<nama>\.claude`. WSL: `~/.claude` di dalam WSL, terpisah dari Claude Code versi Windows |
+| Pasang `jq`, `gh`, `node` | `brew install jq gh node` | `sudo apt install jq gh nodejs npm` (atau `dnf`, `pacman`) | `winget install jqlang.jq GitHub.cli OpenJS.NodeJS.LTS` |
+| Pasang `rtk` | `brew install rtk` | Ikuti petunjuk resmi rtk untuk Linux | Ikuti petunjuk resmi rtk untuk Windows, kalau ada |
+| File alias (profil terpisah) | `~/.zshrc` | `~/.bashrc` atau `~/.zshrc`, sesuai `$SHELL` | Git Bash: `~/.bashrc`. PowerShell: fungsi di `$PROFILE` |
+| Chrome untuk E2E dan DevTools | Google Chrome | Google Chrome (bukan Chromium snap) | Google Chrome. Dari WSL, browser tool memakai Chrome di sisi Windows hanya kalau Claude Code-nya juga jalan di Windows |
+
+Aturan per platform:
+
+- **`rtk` tidak bisa dipasang di OS ini:** jangan biarkan hook-nya menggantung, karena hook yang gagal merusak setiap perintah Bash. Hapus entri `rtk hook claude` dari `hooks.PreToolUse` di `settings.json` dan baris `@RTK.md` dari `CLAUDE.md`, lalu tulis di laporan. Jangan menebak nama paket rtk: cek dokumentasi resminya dulu.
+- **Windows dengan Git Bash:** installer menulis path sebagai `C:/Users/...` supaya terbaca bash dan Node. Di file skenario E2E, import perekam ditulis sebagai URL: `import { runScenario } from 'file:///C:/Users/<nama>/.claude/e2e/recorder.mjs'`.
+- **Windows dengan WSL:** pasang di dalam WSL kalau Claude Code dijalankan dari WSL. Kalau user menjalankan Claude Code versi Windows, pasang lewat Git Bash supaya masuk ke profil yang benar. Tidak yakin yang mana: cek `which claude` di kedua tempat, dan tanyakan kalau dua-duanya ada.
+- **Perintah yang tidak ada di OS ini** (misalnya `brew` di Linux): pakai padanannya dari tabel, jangan memasang package manager baru hanya untuk itu.
+- Paket ini diuji di macOS. Di Linux dan Windows, laporkan dengan jujur setiap langkah yang berperilaku berbeda.
 
 ## Cara kerja: pasang semuanya, tanya sekali saja
 
@@ -93,7 +114,8 @@ Perintah itu harus tidak mencetak apa-apa.
 ## Langkah 5: dependency dan plugin (langsung pasang)
 
 ```bash
-brew install jq rtk gh node     # hanya yang KURANG di Langkah 1
+# hanya yang KURANG di Langkah 1; perintah per OS ada di tabel Platform
+brew install jq rtk gh node     # macOS
 ```
 
 `rtk` wajib karena `settings.json` memasang hook `rtk hook claude`. Tanpa rtk, hook itu gagal di setiap perintah Bash.
@@ -168,7 +190,7 @@ Tutup dengan laporan singkat: apa yang terpasang, apa yang digabung, cadangan ap
 
 ## Profil terpisah (hanya kalau dipilih di Langkah 2)
 
-Namanya dari user, polanya `~/.claude-<nama>`. Setelah `bash install.sh ~/.claude-<nama>`, profil itu butuh satu baris alias. Cek dulu `echo $SHELL` dan `grep -n "CLAUDE_CONFIG_DIR" ~/.zshrc`. Kalau alias dengan nama itu belum ada, tambahkan di baris paling bawah dengan `>>` (bukan `>`), lalu tunjukkan `tail -3 ~/.zshrc`:
+Namanya dari user, polanya `~/.claude-<nama>`. Setelah `bash install.sh ~/.claude-<nama>`, profil itu butuh satu baris alias. File tujuannya mengikuti tabel Platform (contoh di bawah memakai `~/.zshrc`). Cek dulu `echo $SHELL` dan `grep -n "CLAUDE_CONFIG_DIR" ~/.zshrc`. Kalau alias dengan nama itu belum ada, tambahkan di baris paling bawah dengan `>>` (bukan `>`), lalu tunjukkan `tail -3 ~/.zshrc`:
 
 ```bash
 echo "alias <nama>='CLAUDE_CONFIG_DIR=\$HOME/.claude-<nama> claude'" >> ~/.zshrc
