@@ -1,84 +1,86 @@
-# Paket Setting Claude Code (v2)
+# Claude Code Team Setup
 
-Konfigurasi Claude Code siap pakai untuk macOS, Linux, dan Windows (lewat WSL atau Git Bash): aturan kerja tim, agent khusus, skill, template design brief, perekam E2E dengan video, statusline, plugin, dan MCP server.
+A ready-to-use Claude Code configuration for macOS, Linux, and Windows (through WSL or Git Bash): team working rules, specialist agents, skills, a design brief template, an E2E recorder with video, a statusline, plugins, and MCP servers.
 
-## Cara memasang
+## Install
 
-Buka Claude Code di folder mana saja, lalu tempel kalimat ini:
+Open Claude Code in any folder and paste this:
 
-> Clone https://github.com/berryfrmnn/claude-setup ke folder sementara, baca INSTALL.md di dalamnya, lalu kerjakan langkahnya sampai selesai.
+> Clone https://github.com/berryfrmnn/claude-setup into a temporary folder, read INSTALL.md inside it, and carry out its steps until done.
 
-Claude memasang semuanya sendiri. Dia hanya bertanya **satu kali**, dan hanya kalau kamu sudah punya setelan sendiri (file aturan, statusline, hook, atau agent bernama sama). Setiap pertanyaan sudah punya opsi **(Recommended)**: kalau ragu, pilih itu.
+Claude installs everything itself. It asks **once**, and only if you already have your own setup (a rules file, statusline, hooks, or an agent with the same name). Every question has a **(Recommended)** option: when in doubt, pick that.
 
-Tidak ada file kamu yang hilang. File lama yang diubah dicadangkan dulu sebagai `<file>.bak-<tanggal>`.
+None of your files are lost. A file that gets changed is backed up first as `<file>.bak-<date>`.
 
-Mau memasang tanpa agent:
+To install without the agent:
 
 ```bash
 git clone https://github.com/berryfrmnn/claude-setup && cd claude-setup && bash install.sh
 ```
 
-lalu ikuti `INSTALL.md` mulai Langkah 4.
+then follow `INSTALL.md` from Step 4.
 
-**Memperbarui:** tempel kalimat yang sama lagi. File yang sudah identik dilewati, yang berubah digabung.
+**Updating:** paste the same sentence again. Identical files are skipped, changed ones are merged.
 
-## Yang perlu kamu lakukan sendiri setelah itu
+## What you do yourself afterwards
 
-Claude akan menyebutkannya lagi di akhir pemasangan.
+Claude lists these again at the end of the install.
 
-1. **Nyalakan remote debugging di Chrome:** buka `chrome://inspect/#remote-debugging`, centang "Allow remote debugging for this browser instance" (Chrome 144 ke atas). Saat Claude pertama kali menyambung, klik **Allow** di dialog Chrome.
-2. **Tutup Claude Code lalu buka lagi.**
-3. **Ketik `/mcp`**, pilih `clickup`, login lewat browser.
-4. **`gh auth login`** kalau belum pernah.
+1. **Turn on remote debugging in Chrome:** open `chrome://inspect/#remote-debugging` and tick "Allow remote debugging for this browser instance" (Chrome 144 or newer). The first time Claude connects, click **Allow** in the Chrome dialog.
+2. **Close Claude Code and open it again.**
+3. **Type `/mcp`**, pick `clickup`, and log in through the browser.
+4. **`gh auth login`** if you have never done it.
 
-## Isi paket
+## What is in the package
 
-| Bagian | Gunanya |
+| Part | Purpose |
 |---|---|
-| `AGENTS.md` | Semua aturan kerja global. Ditaruh di `AGENTS.md` supaya harness lain (Codex, Cursor, Copilot) ikut membacanya |
-| `docs/` | Rincian aturan (design brief, E2E, Feature Map, verifikasi). `AGENTS.md` dijaga di bawah 500 baris dan menyebut kapan tiap dokumen wajib dibaca |
-| `CLAUDE.md` | Hanya penunjuk yang meng-import `AGENTS.md`. Aturan baru ditulis di `AGENTS.md`, bukan di sini |
-| `templates/design-brief.html` | Contoh design brief standar: ringkasan, task dan AC, keputusan, flowchart, sequence, ERD, mockup, skenario negatif. Buka di browser untuk melihat hasilnya |
-| `templates/e2e-report-example/` | Contoh laporan E2E dengan video, chapter, dan screenshot |
-| `e2e/` | Perekam E2E (`recorder.mjs`) dan pembuat laporan (`build-report.mjs`). Sekali jalan menghasilkan video, screenshot, dan hasil per langkah. Lihat `e2e/README.md` |
-| `agents/` | 9 agent khusus: Go, JS, Python, Flutter, UI/UX, design review, QA, security, technical writer |
-| `skills/` | 30 skill (React, Go, Python, Flutter, Playwright, UX heuristics, test case, security) |
-| `settings.json` | Model, statusline, hook pengaman git, hook rtk, 5 plugin |
-| `hooks/guard-git-push.sh` | Menolak force push dan push langsung ke branch terlindungi |
-| `mcp-servers.example.json` | `chrome-devtools` dan `playwright` (wajib), `clickup` (disarankan), dua lainnya opsional |
+| `AGENTS.md` | All global working rules. They live in `AGENTS.md` so other harnesses (Codex, Cursor, Copilot) read them too |
+| `docs/` | Rule detail (design brief, E2E, Feature Map, verification). `AGENTS.md` stays under 500 lines and says when each document must be read |
+| `CLAUDE.md` | Only a pointer that imports `AGENTS.md`. New rules go in `AGENTS.md`, not here |
+| `templates/design-brief.html` | The standard design brief, filled in as an example: summary, tasks and AC, decisions, flowchart, sequence, ERD, mockups, negative scenarios, interactive open questions. Open it in a browser to see it |
+| `templates/e2e-report-example/` | An example E2E report with video, chapters, and screenshots |
+| `e2e/` | The E2E recorder (`recorder.mjs`) and the report builder (`build-report.mjs`). One run produces video, screenshots, and a result per step. See `e2e/README.md` |
+| `agents/` | 9 specialist agents: Go, JS, Python, Flutter, UI/UX, design UI review, QA, security, technical writer |
+| `skills/` | 29 skills (React, Go, Python, Flutter, Playwright, test cases, security) |
+| `settings.json` | Model, statusline, git guard hook, rtk hook, 5 plugins |
+| `hooks/guard-git-push.sh` | Rejects force pushes and direct pushes to protected branches |
+| `mcp-servers.example.json` | `chrome-devtools` and `playwright` (required), `clickup` (recommended), two optional ones |
 
-## Apa yang berubah pada cara kerja Claude
+## How Claude works after the install
 
-Setelah terpasang, Claude akan bertanya dengan pilihan di saat-saat berikut. Opsi yang disarankan selalu di urutan pertama.
+Claude asks with clickable options at these moments. The recommended option always comes first.
 
-| Saat | Pertanyaan | Recommended |
+| When | Question | Recommended |
 |---|---|---|
-| Kamu minta fitur baru tanpa menyebut brief | Mau design brief dulu? | Ya, tulis brief |
-| Fitur selesai dikerjakan | Mau E2E dengan video dan laporan HTML? | Ya, dengan video |
-| Sebelum commit atau PR | Jalankan code review medium dan security audit? | Code review medium |
-| Selesai E2E atau smoke test | Simpan skenarionya sebagai automation test? | Ya |
-| Perlu branch baru | Nama branch untuk fitur ini? | Satu branch per fitur sampai rilis |
-| Repo belum punya folder `docs/` | Buat `docs/`? | Ya |
-| Perubahan menyentuh query database | Catat index di `docs/db-index/<fitur>.md`? | Ya |
+| You ask for a new feature without mentioning a brief | Write a design brief first? | Yes, write the brief |
+| A feature is finished | Run E2E with video and write the HTML report? | Yes, with video |
+| After an E2E or smoke test | Keep the scenarios as an automated regression suite? | Yes |
+| Before a commit or PR | Run a medium code review and a security audit? | Code review medium |
+| A new branch is needed | Branch name for this feature? | One branch per feature until release |
+| The repo has no `docs/` folder | Create `docs/`? | Yes |
+| A change touches a database query | Record the indexes in `docs/db-index/<feature>.md`? | Yes |
 
-Design brief selalu dimulai dari `templates/design-brief.html`, jadi tampilannya seragam. Laporan E2E selalu memuat kasus positif **dan** negatif, dan setiap skenario dipetakan ke task dan acceptance criteria (ClickUp, Jira, atau Flownest) kalau ada.
+A design brief always starts from `templates/design-brief.html`, so every brief looks the same. An E2E report always covers positive, negative, **and** edge cases, and every scenario is mapped to its task and acceptance criteria (ClickUp, Jira, or Flownest) when there is one.
 
-Aturan menulis kode yang ikut berlaku: nama variabel yang terbaca (`user`, `users`, `product`, bukan `u`, `p`), file kode baru maksimal 1000 baris, komentar maksimal 3 baris (disarankan 1), dan kerja dibagi ke subagent secara paralel dengan sesi utama sebagai orchestrator.
+Running `/goal` switches on the auto mode rules: the design brief and the E2E report become mandatory, and both list the decisions the agent made on its own so you know what to review.
 
-Mau mengubah template? Minta Claude mengubah `templates/design-brief.html` atau `e2e/build-report.mjs` di folder profilmu. Brief dan laporan berikutnya mengikuti.
+Code rules that apply as well: readable names (`user`, `users`, `product`, not `u`, `p`), new code files stay under 1000 lines, comments are at most 3 lines (1 preferred), and work is split across subagents in parallel with the main session as orchestrator.
 
-## Tiga jenis dokumen
+Want to change a template? Ask Claude to edit `templates/design-brief.html` or `e2e/build-report.mjs` in your profile folder. The next brief or report follows.
 
-| Dokumen | Kapan | Menjawab |
+## Three kinds of documents
+
+| Document | When | Answers |
 |---|---|---|
-| **Design brief** (`docs/<fitur>/index.html`) | Sebelum fitur dibangun | Kita mau bangun apa dan kenapa |
-| **Feature Map** (`docs/maps/<fitur>.md`) | Sebelum menyentuh kode yang sudah ada | Fitur ini sekarang ada di mana |
-| **Laporan E2E** (`docs/reports/<FITUR>/index.html`) | Setelah implementasi diuji | Sudah terbukti jalan atau belum |
+| **Design brief** (`docs/<feature>/index.html`) | Before a feature is built | What we build and why |
+| **Feature Map** (`docs/maps/<feature>.md`) | Before touching existing code | Where the feature lives today |
+| **E2E report** (`docs/reports/<FEATURE>/index.html`) | After the implementation is tested | Is it proven to work |
 
-## Catatan
+## Notes
 
-- **Pakai langganan Claude, bukan API key.** Saat `/login` pilih "Claude account with subscription". Kalau header menampilkan "API Usage Billing", yang terpakai adalah API key.
-- **`rtk` wajib** (cara pasang per OS ada di `INSTALL.md` bagian Platform). Tanpa itu hook di `settings.json` gagal di setiap perintah Bash. Kalau rtk tidak tersedia di OS kamu, Claude akan mencabut hook itu saat memasang.
-- **Platform:** paket ini diuji di macOS. Di Linux dan Windows script-nya memakai bash yang sama, tapi belum diuji langsung. Di Windows, pakai WSL (disarankan) atau Git Bash, bukan PowerShell atau CMD.
-- **Aturan khusus project** (lokasi dokumen, bahasa laporan, alur PR) tidak ada di paket ini. Tulis di `AGENTS.md` repo masing-masing. Kalau bertentangan dengan aturan global, aturan project yang menang.
-- Paket ini tidak memuat kredensial, riwayat percakapan, atau memori.
+- **Use a Claude subscription, not an API key.** At `/login` pick "Claude account with subscription". If the header shows "API Usage Billing", an API key is being used.
+- **`rtk` is required** (install commands per OS are in `INSTALL.md`, section Platform). Without it the hook in `settings.json` fails on every Bash command. If rtk is not available on your OS, Claude removes that hook during the install.
+- **Platform:** this package is tested on macOS. On Linux and Windows the scripts use the same bash, but they have not been run there yet. On Windows use WSL (recommended) or Git Bash, not PowerShell or CMD.
+- **Project-specific rules** (document locations, report language, PR flow) are not in this package. Write them in each repo's `AGENTS.md`. When they conflict with a global rule, the project rule wins.
+- This package contains no credentials, conversation history, or memory.

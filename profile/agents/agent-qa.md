@@ -20,7 +20,6 @@ These two skills are not optional references, they are your primary guides. Read
 
 Two supporting skills:
 
-- **`nng-ux-heuristics`** when you find a UI defect. Use its severity scale so your finding carries clear weight rather than just "not great".
 - **`security-best-practices`** when designing security test cases (unauthorized access attempts, malicious input, data leaking in responses). Open the file matching the project stack.
 
 If you have already written test cases or Playwright code without reading the relevant skill in this task, say so plainly, do not claim you followed it.

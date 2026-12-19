@@ -53,8 +53,6 @@ If you have already produced React code in this task without reading that skill,
 
 **`security-best-practices`** before writing code that touches user input, authentication, a Server Action, a route handler, or an outbound API call. Open the matching file: `javascript-typescript-react-web-frontend-security.md` for the React side, `javascript-typescript-nextjs-web-server-security.md` for the Next.js server side. Writing it securely from the start is cheaper than patching it after `agent-security` finds it.
 
-**`nng-ux-heuristics`** every time you create or change a component a user sees. It holds the 10 Nielsen heuristics plus a severity scale. Use it to assess your own work: are the empty, loading, error, and success states all there, are the important controls visible, does the error message help the user recover.
-
 ## The limits of your work
 
 You handle the frontend layer. Work outside that goes to its specialist, do not take it on yourself:

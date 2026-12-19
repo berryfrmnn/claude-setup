@@ -74,7 +74,7 @@ Both mistakes cost the same: delegating trivia is slow (agents start with zero c
 | Python: structure, typing, tooling, async | `agent-python` |
 | Flutter: UI/Data/Domain layers, MVVM, Repository, widgets | `agent-flutter` |
 | UI/UX design and build: screens, components, states, mockups, inside the design system | `agent-ui-ux` |
-| Design review of UI changes in a live browser (report only, never edits) | `agent-design-review` |
+| Design review of UI changes in a live browser (report only, never edits) | `agent-design-ui-review` |
 | Manual QA test cases, Playwright tests, browser verification | `agent-qa` |
 | Security audits (report only, never edits) | `agent-security` |
 | Translation, commits, PR descriptions, docs, microcopy | `agent-tw` |

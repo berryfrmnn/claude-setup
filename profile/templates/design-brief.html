@@ -1,15 +1,15 @@
 <!doctype html>
 <!--
   DESIGN BRIEF TEMPLATE
-  Copy this file to docs/<feature>/index.html, then replace the example content (feature "Undang anggota tim").
+  Copy this file to docs/<feature>/index.html, then replace the example content (feature "Invite team members").
   Keep the structure and the CSS. Drop a section only when it truly does not apply, and say why in the summary.
   Mermaid rule: avoid raw & and > inside node labels, they break the parser.
 -->
-<html lang="id">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Design Brief · Undang Anggota Tim</title>
+<title>Design Brief · Invite Team Members</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5b6675;--line:#e2e6ec;--brand:#2563eb;--brandbg:#eff4ff;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#92400e;--warnbg:#fef3c7}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -89,111 +89,111 @@ code{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:13px}
 <body>
 <div class="layout">
 
-<nav class="toc" aria-label="Daftar isi">
-  <b>Daftar isi</b>
-  <a href="#summary">1. Ringkasan</a>
-  <a href="#tasks">2. Task dan acceptance criteria</a>
-  <a href="#decisions">3. Keputusan build dan arsitektur</a>
+<nav class="toc" aria-label="Contents">
+  <b>Contents</b>
+  <a href="#summary">1. Summary</a>
+  <a href="#tasks">2. Tasks and acceptance criteria</a>
+  <a href="#decisions">3. Build and architecture decisions</a>
   <a href="#flow">4. Flow diagram</a>
   <a href="#sequence">5. Sequence diagram</a>
   <a href="#erd">6. Data model (ERD)</a>
-  <a href="#actors">7. System dan actor map</a>
-  <a href="#mockups">8. Mockup</a>
-  <a href="#negative">9. Negative scenario dan edge case</a>
-  <a href="#next">10. Pertanyaan terbuka dan langkah berikutnya</a>
-  <a href="#agent-decisions" style="padding-left:22px">Keputusan yang diambil agent</a>
-  <a href="#history">11. Riwayat keputusan dan perubahan</a>
-  <b style="margin-top:16px">Bila relevan</b>
+  <a href="#actors">7. System and actor map</a>
+  <a href="#mockups">8. Mockups</a>
+  <a href="#negative">9. Negative scenarios and edge cases</a>
+  <a href="#next">10. Open questions and next steps</a>
+  <a href="#agent-decisions" style="padding-left:22px">Decisions the agent made</a>
+  <a href="#history">11. Decision and change history</a>
+  <b style="margin-top:16px">When relevant</b>
   <a href="#api">A. API contract</a>
-  <a href="#states">B. State dan transition</a>
+  <a href="#states">B. States and transitions</a>
   <a href="#permissions">C. Permission matrix</a>
-  <a href="#rollout">D. Rollout dan rollback</a>
+  <a href="#rollout">D. Rollout and rollback</a>
 </nav>
 
 <main>
 
 <header>
-  <h1>Undang Anggota Tim</h1>
-  <p class="lede">Admin bisa mengundang rekan kerja lewat email dan memilih perannya, tanpa harus membagikan password akun utama.</p>
+  <h1>Invite Team Members</h1>
+  <p class="lede">An admin can invite a colleague by email and choose their role, without sharing the main account's password.</p>
   <div class="chips">
-    <span class="chip draft">DRAFT, menunggu persetujuan</span>
-    <span class="chip"><b>Tanggal:</b> 2026-01-15</span>
-    <span class="chip"><b>Pemilik:</b> Tim &lt;nama-tim&gt;</span>
-    <span class="chip"><b>Task:</b> TASK-101, TASK-102</span>
+    <span class="chip draft">DRAFT, waiting for approval</span>
+    <span class="chip"><b>Date:</b> 2026-01-15</span>
+    <span class="chip"><b>Owner:</b> Team &lt;team-name&gt;</span>
+    <span class="chip"><b>Tasks:</b> TASK-101, TASK-102</span>
     <span class="chip branch"><b>Branch</b> <code>feat/team-invite</code></span>
-    <span class="chip"><b>Target rilis:</b> Sprint 12</span>
+    <span class="chip"><b>Target release:</b> Sprint 12</span>
   </div>
 </header>
 
 <!-- 1. Summary: plain language first. A PM must get the point without asking an engineer. -->
-<h2 id="summary">1. Ringkasan</h2>
-<p>Saat ini satu akun dipakai bersama oleh beberapa orang. Tidak ada cara mengetahui siapa mengubah apa, dan saat seseorang keluar dari tim, password harus diganti untuk semua orang. Fitur ini memberi tiap orang akun sendiri dengan peran yang jelas.</p>
+<h2 id="summary">1. Summary</h2>
+<p>Today one account is shared by several people. Nobody can tell who changed what, and when someone leaves the team the password has to be changed for everyone. This feature gives each person their own account with a clear role.</p>
 <div class="two">
-  <div class="card before"><span class="label">Sebelum</span>
-    <ul><li>Satu password dibagikan lewat chat.</li><li>Semua orang punya akses penuh.</li><li>Tidak ada jejak siapa melakukan apa.</li></ul></div>
-  <div class="card after"><span class="label">Sesudah</span>
-    <ul><li>Admin mengundang lewat email, undangan berlaku 7 hari.</li><li>Dua peran: Viewer (hanya lihat) dan Editor (boleh mengubah).</li><li>Akses bisa dicabut per orang kapan saja.</li></ul></div>
+  <div class="card before"><span class="label">Before</span>
+    <ul><li>One password is shared over chat.</li><li>Everyone has full access.</li><li>No record of who did what.</li></ul></div>
+  <div class="card after"><span class="label">After</span>
+    <ul><li>An admin invites by email; the invite is valid for 7 days.</li><li>Two roles: Viewer (read only) and Editor (can change things).</li><li>Access can be revoked per person at any time.</li></ul></div>
 </div>
-<div class="note"><b>Ukuran berhasil:</b> dalam 30 hari setelah rilis, 40% tim aktif punya lebih dari satu anggota, dan tiket "minta ganti password bersama" turun ke nol.</div>
-<p><b>Di luar cakupan:</b> peran kustom, undangan massal lewat CSV, dan login SSO. Ketiganya dicatat di bagian 10.</p>
+<div class="note"><b>Success measure:</b> within 30 days of release, 40% of active teams have more than one member, and "please reset the shared password" tickets drop to zero.</div>
+<p><b>Out of scope:</b> custom roles, bulk invite by CSV, and SSO login. All three are noted in section 10.</p>
 
 <!-- 2. Tasks and AC: copy each AC as written in the tracker, with the task link. -->
-<h2 id="tasks">2. Task dan acceptance criteria</h2>
+<h2 id="tasks">2. Tasks and acceptance criteria</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>Task</th><th>AC</th><th>Acceptance criteria (dikutip apa adanya)</th><th>Dijawab di bagian</th></tr></thead>
+  <thead><tr><th>Task</th><th>AC</th><th>Acceptance criterion (quoted as written)</th><th>Covered in section</th></tr></thead>
   <tbody>
-    <tr><td rowspan="3"><a href="#">TASK-101</a><br><small>Undang anggota lewat email</small></td><td>AC1</td><td>Admin bisa mengundang anggota dengan mengisi email dan peran.</td><td><a href="#flow">4</a>, <a href="#mockups">8</a></td></tr>
-    <tr><td>AC2</td><td>Email yang diundang muncul di daftar undangan tertunda beserta perannya.</td><td><a href="#mockups">8</a></td></tr>
-    <tr><td>AC3</td><td>Email tidak valid atau sudah diundang ditolak dengan pesan yang jelas.</td><td><a href="#negative">9</a></td></tr>
-    <tr><td><a href="#">TASK-102</a><br><small>Terima undangan</small></td><td>AC1</td><td>Undangan kedaluwarsa setelah 7 hari dan tidak bisa dipakai lagi.</td><td><a href="#sequence">5</a>, <a href="#negative">9</a></td></tr>
+    <tr><td rowspan="3"><a href="#">TASK-101</a><br><small>Invite a member by email</small></td><td>AC1</td><td>An admin can invite a member by entering an email and a role.</td><td><a href="#flow">4</a>, <a href="#mockups">8</a></td></tr>
+    <tr><td>AC2</td><td>The invited email appears in the pending list with its role.</td><td><a href="#mockups">8</a></td></tr>
+    <tr><td>AC3</td><td>An invalid or already invited email is rejected with a clear message.</td><td><a href="#negative">9</a></td></tr>
+    <tr><td><a href="#">TASK-102</a><br><small>Accept an invite</small></td><td>AC1</td><td>The invite expires after 7 days and cannot be used again.</td><td><a href="#sequence">5</a>, <a href="#negative">9</a></td></tr>
   </tbody>
 </table></div>
 
 <!-- 3. Decisions: one card per fork. Options considered, the choice, and why. -->
-<h2 id="decisions">3. Keputusan build dan arsitektur</h2>
+<h2 id="decisions">3. Build and architecture decisions</h2>
 <div class="card decision">
-  <h3>K1. Undangan disimpan di tabel baru, bukan sebagai user berstatus "pending"</h3>
-  <ul><li><b>Opsi A:</b> buat baris di <code>users</code> dengan status pending.</li><li><b>Opsi B:</b> tabel <code>invitations</code> terpisah.</li></ul>
-  <div class="pick"><b>Dipilih: Opsi B.</b> Query yang membaca <code>users</code> tidak perlu difilter ulang, dan email yang salah ketik tidak meninggalkan akun kosong.</div>
+  <h3>K1. Invites live in a new table, not as users with a "pending" status</h3>
+  <ul><li><b>Option A:</b> create a row in <code>users</code> with a pending status.</li><li><b>Option B:</b> a separate <code>invitations</code> table.</li></ul>
+  <div class="pick"><b>Chosen: Option B.</b> Queries that read <code>users</code> need no extra filter, and a mistyped email leaves no empty account behind.</div>
 </div>
 <div class="card decision">
-  <h3>K2. Token undangan disimpan sebagai hash</h3>
-  <ul><li><b>Opsi A:</b> simpan token apa adanya.</li><li><b>Opsi B:</b> simpan hash SHA-256, token asli hanya ada di email.</li></ul>
-  <div class="pick"><b>Dipilih: Opsi B.</b> Kebocoran database tidak membuat undangan yang masih aktif bisa dipakai orang lain.</div>
+  <h3>K2. The invite token is stored as a hash</h3>
+  <ul><li><b>Option A:</b> store the token as is.</li><li><b>Option B:</b> store a SHA-256 hash; the real token exists only in the email.</li></ul>
+  <div class="pick"><b>Chosen: Option B.</b> A database leak does not let anyone use the invites that are still active.</div>
 </div>
 <div class="card decision">
-  <h3>K3. Pakai ulang pengirim email yang sudah ada</h3>
-  <div class="pick"><b>Dipilih: pakai ulang.</b> Tidak ada layanan baru. Template email ditambahkan di modul notifikasi yang sudah berjalan.</div>
+  <h3>K3. Reuse the existing email sender</h3>
+  <div class="pick"><b>Chosen: reuse.</b> No new service. The email template is added to the notification module that already runs.</div>
 </div>
 
 <!-- 4. Flow: one flowchart per main flow. Trigger, decision, outcome. -->
 <h2 id="flow">4. Flow diagram</h2>
-<h3>4.1 Admin mengirim undangan</h3>
+<h3>4.1 An admin sends an invite</h3>
 <div class="diagram"><pre class="mermaid">
 flowchart TD
-  A([Admin klik Undang anggota]) --> B[Isi email dan peran]
+  A([Admin clicks Invite member]) --> B[Enter email and role]
   B --> C{Email valid?}
-  C -- Tidak --> C1[Tampilkan pesan di bawah input]
+  C -- No --> C1[Show a message under the input]
   C1 --> B
-  C -- Ya --> D{Sudah anggota atau sudah diundang?}
-  D -- Ya --> D1[Tolak: undangan sudah ada]
-  D -- Tidak --> E[Simpan undangan, status pending]
-  E --> F[Kirim email berisi tautan]
-  F --> G([Muncul di daftar undangan tertunda])
+  C -- Yes --> D{Already a member or invited?}
+  D -- Yes --> D1[Reject: invite already exists]
+  D -- No --> E[Save invite, status pending]
+  E --> F[Send email with the link]
+  F --> G([Shown in the pending invites list])
 </pre></div>
-<h3>4.2 Penerima membuka tautan</h3>
+<h3>4.2 The recipient opens the link</h3>
 <div class="diagram"><pre class="mermaid">
 flowchart TD
-  A([Penerima klik tautan di email]) --> B{Token cocok?}
-  B -- Tidak --> X1[Halaman: tautan tidak dikenal]
-  B -- Ya --> C{Masih berlaku?}
-  C -- Kedaluwarsa atau dicabut --> X2[Halaman: minta undangan baru]
-  C -- Ya --> D{Sudah punya akun?}
-  D -- Belum --> E[Form buat password]
-  D -- Sudah --> F[Login]
-  E --> G[Tambahkan sebagai anggota]
+  A([Recipient clicks the link in the email]) --> B{Token matches?}
+  B -- No --> X1[Page: link not recognised]
+  B -- Yes --> C{Still valid?}
+  C -- Expired or revoked --> X2[Page: ask for a new invite]
+  C -- Yes --> D{Has an account?}
+  D -- No --> E[Create password form]
+  D -- Yes --> F[Log in]
+  E --> G[Add as a member]
   F --> G
-  G --> H([Masuk ke dashboard tim])
+  G --> H([Lands on the team dashboard])
 </pre></div>
 
 <!-- 5. Sequence: when more than one system or actor exchanges calls. -->
@@ -205,33 +205,33 @@ sequenceDiagram
   participant API
   participant DB as Database
   participant Mail as Email service
-  actor Tamu as Penerima
+  actor Guest as Recipient
 
-  Admin->>Web: Isi email dan peran, klik Kirim
+  Admin->>Web: Enter email and role, click Send
   Web->>API: POST /invitations
-  API->>DB: Cek anggota dan undangan aktif
-  alt sudah ada
-    API-->>Web: 409 undangan sudah ada
-  else belum ada
-    API->>DB: Simpan undangan (hash token, kedaluwarsa 7 hari)
-    API->>Mail: Kirim email undangan
+  API->>DB: Check members and active invites
+  alt already exists
+    API-->>Web: 409 invite already exists
+  else new
+    API->>DB: Save invite (token hash, expires in 7 days)
+    API->>Mail: Send the invite email
     API-->>Web: 201 created
   end
-  Tamu->>Web: Buka tautan dari email
+  Guest->>Web: Open the link from the email
   Web->>API: POST /invitations/accept
-  API->>DB: Cocokkan hash, cek status dan kedaluwarsa
-  API->>DB: Buat membership, tandai undangan accepted
-  API-->>Web: 200 dengan sesi login
+  API->>DB: Match the hash, check status and expiry
+  API->>DB: Create membership, mark invite accepted
+  API-->>Web: 200 with a login session
 </pre></div>
 
 <!-- 6. ERD: when data is added or changed. Mark what is new. -->
 <h2 id="erd">6. Data model (ERD)</h2>
 <div class="diagram"><pre class="mermaid">
 erDiagram
-  TEAMS ||--o{ MEMBERSHIPS : memiliki
-  USERS ||--o{ MEMBERSHIPS : bergabung
-  TEAMS ||--o{ INVITATIONS : mengirim
-  USERS ||--o{ INVITATIONS : mengundang
+  TEAMS ||--o{ MEMBERSHIPS : has
+  USERS ||--o{ MEMBERSHIPS : joins
+  TEAMS ||--o{ INVITATIONS : sends
+  USERS ||--o{ INVITATIONS : invites
   TEAMS {
     uuid id PK
     string name
@@ -244,10 +244,10 @@ erDiagram
     uuid id PK
     uuid team_id FK
     uuid user_id FK
-    string role "viewer atau editor"
+    string role "viewer or editor"
   }
   INVITATIONS {
-    uuid id PK "TABEL BARU"
+    uuid id PK "NEW TABLE"
     uuid team_id FK
     uuid invited_by FK
     string email
@@ -257,159 +257,160 @@ erDiagram
     datetime expires_at
   }
 </pre></div>
-<div class="note"><b>Index yang dibutuhkan:</b> <code>invitations(team_id, email, status)</code> untuk cek duplikat, dan <code>invitations(token_hash)</code> unik untuk menerima undangan. Rinciannya dicatat di <code>docs/db-index/team-invite.md</code>.</div>
+<div class="note"><b>Indexes needed:</b> <code>invitations(team_id, email, status)</code> for the duplicate check, and a unique <code>invitations(token_hash)</code> for accepting an invite. Details are recorded in <code>docs/db-index/team-invite.md</code>.</div>
 
 <!-- 7. System and actor map: a plan picture. No file paths or line numbers here, those belong in docs/maps/. -->
-<h2 id="actors">7. System dan actor map</h2>
+<h2 id="actors">7. System and actor map</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>Aktor atau sistem</th><th>Perannya di fitur ini</th><th>Berubah?</th></tr></thead>
+  <thead><tr><th>Actor or system</th><th>Role in this feature</th><th>Changes?</th></tr></thead>
   <tbody>
-    <tr><td>Admin tim</td><td>Mengirim, melihat, dan mencabut undangan</td><td><span class="b info">Layar baru</span></td></tr>
-    <tr><td>Penerima undangan</td><td>Membuka tautan, membuat akun atau login</td><td><span class="b info">Layar baru</span></td></tr>
-    <tr><td>API</td><td>Endpoint undangan: buat, daftar, cabut, terima</td><td><span class="b info">4 endpoint baru</span></td></tr>
-    <tr><td>Database</td><td>Tabel <code>invitations</code></td><td><span class="b info">Tabel baru</span></td></tr>
-    <tr><td>Email service</td><td>Mengirim email undangan</td><td><span class="b ok">Pakai ulang</span></td></tr>
+    <tr><td>Team admin</td><td>Sends, views, and revokes invites</td><td><span class="b info">New screen</span></td></tr>
+    <tr><td>Invite recipient</td><td>Opens the link, creates an account or logs in</td><td><span class="b info">New screen</span></td></tr>
+    <tr><td>API</td><td>Invite endpoints: create, list, revoke, accept</td><td><span class="b info">4 new endpoints</span></td></tr>
+    <tr><td>Database</td><td><code>invitations</code> table</td><td><span class="b info">New table</span></td></tr>
+    <tr><td>Email service</td><td>Sends the invite email</td><td><span class="b ok">Reused</span></td></tr>
   </tbody>
 </table></div>
 
-<!-- 8. Mockups: real HTML/CSS, one frame per state (empty, filled, error, success). Desktop and phone. -->
-<h2 id="mockups">8. Mockup</h2>
-<p>Setiap layar yang berubah digambar beserta keadaannya: kosong, terisi, error, dan sukses.</p>
+<!-- 8. Mockups: real HTML/CSS, one frame per state (empty, filled, error, success). Desktop and mobile. -->
+<h2 id="mockups">8. Mockups</h2>
+<p>Every screen that changes is drawn with its states: empty, filled, error, and success.</p>
 <div class="mockups">
   <figure class="mock">
     <div class="desktop"><div class="bar"><i></i><i></i><i></i></div>
       <div class="screen">
-        <h4>Anggota tim</h4>
-        <label>Email</label><div class="input">rekan@yopmail.com</div>
-        <label>Peran</label><div class="input">Editor</div>
-        <span class="btn">Kirim undangan</span>
-        <div class="toast">Undangan terkirim ke rekan@yopmail.com.</div>
-        <div class="row"><span>rekan@yopmail.com</span><span>Editor · berlaku 7 hari</span><a href="#mockups">Cabut</a></div>
+        <h4>Team members</h4>
+        <label>Email</label><div class="input">colleague@yopmail.com</div>
+        <label>Role</label><div class="input">Editor</div>
+        <span class="btn">Send invite</span>
+        <div class="toast">Invite sent to colleague@yopmail.com.</div>
+        <div class="row"><span>colleague@yopmail.com</span><span>Editor · valid for 7 days</span><a href="#mockups">Revoke</a></div>
       </div>
     </div>
     <figcaption>Desktop, success state</figcaption>
   </figure>
   <figure class="mock">
     <div class="phone"><div class="screen">
-      <h4>Anggota tim</h4>
-      <label>Email</label><div class="input err">rekan@</div>
-      <div class="help">Masukkan alamat email yang valid.</div>
-      <label>Peran</label><div class="input">Viewer</div>
-      <span class="btn off">Kirim undangan</span>
+      <h4>Team members</h4>
+      <label>Email</label><div class="input err">colleague@</div>
+      <div class="help">Enter a valid email address.</div>
+      <label>Role</label><div class="input">Viewer</div>
+      <span class="btn off">Send invite</span>
     </div></div>
     <figcaption>Mobile 375px, error state</figcaption>
   </figure>
   <figure class="mock">
     <div class="phone"><div class="screen">
-      <h4>Anggota tim</h4>
-      <div class="empty">Belum ada undangan.<br>Undang rekan pertama Anda.</div>
-      <span class="btn">Undang anggota</span>
+      <h4>Team members</h4>
+      <div class="empty">No invites yet.<br>Invite your first colleague.</div>
+      <span class="btn">Invite member</span>
     </div></div>
     <figcaption>Mobile 375px, empty state</figcaption>
   </figure>
 </div>
 
-<!-- 9. Negative scenarios: these become the negative E2E cases later. -->
-<h2 id="negative">9. Negative scenario dan edge case</h2>
+<!-- 9. Negative scenarios and edge cases: these become the negative and edge E2E cases later. -->
+<h2 id="negative">9. Negative scenarios and edge cases</h2>
 <div class="tablewrap"><table>
   <thead><tr><th>#</th><th>Type</th><th>Scenario</th><th>Trigger</th><th>Expected behavior</th><th>AC</th></tr></thead>
   <tbody>
-    <tr><td>N1</td><td><span class="b bad">Negative</span></td><td>Email tidak valid</td><td>Admin mengisi <code>rekan@</code></td><td>Pesan di bawah input, tombol tidak mengirim, API menjawab 422</td><td>TASK-101 AC3</td></tr>
-    <tr><td>N2</td><td><span class="b bad">Negative</span></td><td>Undangan ganda</td><td>Email yang sama diundang dua kali</td><td>API menjawab 409, pesan "undangan sudah ada", tidak ada baris baru</td><td>TASK-101 AC3</td></tr>
-    <tr><td>N3</td><td><span class="b bad">Negative</span></td><td>Bukan admin</td><td>Editor memanggil endpoint undangan</td><td>API menjawab 403, tombol tidak tampil di layar</td><td>TASK-101 AC1</td></tr>
-    <tr><td>N4</td><td><span class="b bad">Negative</span></td><td>Tautan kedaluwarsa</td><td>Tautan dibuka pada hari ke-8</td><td>Halaman "minta undangan baru", tidak ada akun dibuat</td><td>TASK-102 AC1</td></tr>
-    <tr><td>N5</td><td><span class="b warn">Edge case</span></td><td>Tautan dipakai dua kali</td><td>Tautan yang sudah diterima dibuka lagi</td><td>Diarahkan ke login, membership tidak dobel</td><td>TASK-102 AC1</td></tr>
-    <tr><td>N6</td><td><span class="b warn">Edge case</span></td><td>Klik ganda</td><td>Tombol Kirim ditekan dua kali cepat</td><td>Hanya satu undangan dan satu email</td><td>TASK-101 AC1</td></tr>
-    <tr><td>N7</td><td><span class="b bad">Negative</span></td><td>Email service gagal</td><td>Pengiriman email error</td><td>Undangan tetap tersimpan, layar menawarkan "Kirim ulang"</td><td>TASK-101 AC1</td></tr>
+    <tr><td>N1</td><td><span class="b bad">Negative</span></td><td>Invalid email</td><td>Admin enters <code>colleague@</code></td><td>Message under the input, the button does not send, the API answers 422</td><td>TASK-101 AC3</td></tr>
+    <tr><td>N2</td><td><span class="b bad">Negative</span></td><td>Duplicate invite</td><td>The same email is invited twice</td><td>The API answers 409, message "invite already exists", no new row</td><td>TASK-101 AC3</td></tr>
+    <tr><td>N3</td><td><span class="b bad">Negative</span></td><td>Not an admin</td><td>An Editor calls the invite endpoint</td><td>The API answers 403, the button is not shown</td><td>TASK-101 AC1</td></tr>
+    <tr><td>N4</td><td><span class="b bad">Negative</span></td><td>Expired link</td><td>The link is opened on day 8</td><td>Page "ask for a new invite", no account is created</td><td>TASK-102 AC1</td></tr>
+    <tr><td>N5</td><td><span class="b warn">Edge case</span></td><td>Link used twice</td><td>An accepted link is opened again</td><td>Redirect to login, no duplicate membership</td><td>TASK-102 AC1</td></tr>
+    <tr><td>N6</td><td><span class="b warn">Edge case</span></td><td>Double click</td><td>Send is pressed twice quickly</td><td>Exactly one invite and one email</td><td>TASK-101 AC1</td></tr>
+    <tr><td>N7</td><td><span class="b bad">Negative</span></td><td>Email service fails</td><td>Sending the email errors</td><td>The invite is still saved, the screen offers "Resend"</td><td>TASK-101 AC1</td></tr>
   </tbody>
 </table></div>
 
 <!-- 10. Open questions: every question is a control. The page builds one prompt the reader copies back to the agent.
      One .q block per question: data-q = ID, data-title = the question.
      Use radio for "pick one", checkbox for "pick any" or yes/no, textarea or input for free text.
-     Recommended options come first, are pre-selected, and carry class="rec". Keep the script at the bottom unchanged. -->
-<h2 id="next">10. Pertanyaan terbuka dan langkah berikutnya</h2>
-<p>Jawab langsung di halaman ini. Pilihan yang disarankan sudah terpilih. Setelah selesai, tekan <b>Salin prompt</b> lalu tempel di Claude Code.</p>
+     Recommended options come first, are pre-selected, and carry class="rec". Keep the script at the bottom unchanged.
+     Write the questions in the language the reader uses. -->
+<h2 id="next">10. Open questions and next steps</h2>
+<p>Answer right here on the page. Recommended options are already selected. When done, press <b>Copy prompt</b> and paste it into Claude Code.</p>
 
 <form id="questions" autocomplete="off">
-  <fieldset class="q" data-q="P1" data-title="Batas jumlah undangan per tim per hari">
-    <legend><span class="qid">P1</span> Batas jumlah undangan per tim per hari <span class="who">PM</span></legend>
-    <label class="rec"><input type="radio" name="P1" value="20 undangan per hari" checked> 20 undangan per hari <span class="b ok">Recommended</span><small>Cukup untuk tim kecil, menahan penyalahgunaan sebagai pengirim spam.</small></label>
-    <label><input type="radio" name="P1" value="50 undangan per hari"> 50 undangan per hari<small>Untuk tim besar yang pindah sekaligus.</small></label>
-    <label><input type="radio" name="P1" value="Tanpa batas"> Tanpa batas<small>Paling sederhana, tapi terbuka untuk disalahgunakan.</small></label>
-    <input type="text" class="note" placeholder="Catatan (opsional)">
+  <fieldset class="q" data-q="P1" data-title="Limit of invites per team per day">
+    <legend><span class="qid">P1</span> Limit of invites per team per day <span class="who">PM</span></legend>
+    <label class="rec"><input type="radio" name="P1" value="20 invites per day" checked> 20 invites per day <span class="b ok">Recommended</span><small>Enough for a small team, and it limits abuse as a spam sender.</small></label>
+    <label><input type="radio" name="P1" value="50 invites per day"> 50 invites per day<small>For large teams moving in at once.</small></label>
+    <label><input type="radio" name="P1" value="No limit"> No limit<small>Simplest, but open to abuse.</small></label>
+    <input type="text" class="note" placeholder="Note (optional)">
   </fieldset>
 
-  <fieldset class="q" data-q="P2" data-title="Peran yang tersedia saat rilis pertama">
-    <legend><span class="qid">P2</span> Peran yang tersedia saat rilis pertama <span class="who">PM</span></legend>
+  <fieldset class="q" data-q="P2" data-title="Roles available in the first release">
+    <legend><span class="qid">P2</span> Roles available in the first release <span class="who">PM</span></legend>
     <label class="rec"><input type="checkbox" name="P2" value="Viewer" checked> Viewer <span class="b ok">Recommended</span></label>
     <label class="rec"><input type="checkbox" name="P2" value="Editor" checked> Editor <span class="b ok">Recommended</span></label>
-    <label><input type="checkbox" name="P2" value="Billing"> Billing<small>Menambah satu permission matrix dan sekitar dua hari kerja.</small></label>
-    <input type="text" class="note" placeholder="Catatan (opsional)">
+    <label><input type="checkbox" name="P2" value="Billing"> Billing<small>Adds one permission matrix and about two days of work.</small></label>
+    <input type="text" class="note" placeholder="Note (optional)">
   </fieldset>
 
-  <fieldset class="q" data-q="P3" data-title="Index invitations(team_id, email, status) dibuat oleh siapa">
-    <legend><span class="qid">P3</span> Index <code>invitations(team_id, email, status)</code> dibuat oleh siapa <span class="who">Tech lead</span></legend>
-    <label class="rec"><input type="radio" name="P3" value="Tim infra, lewat prosedur index yang biasa" checked> Tim infra, lewat prosedur index yang biasa <span class="b ok">Recommended</span></label>
-    <label><input type="radio" name="P3" value="Migrasi aplikasi"> Migrasi aplikasi</label>
-    <input type="text" class="note" placeholder="Catatan (opsional)">
+  <fieldset class="q" data-q="P3" data-title="Who creates the index invitations(team_id, email, status)">
+    <legend><span class="qid">P3</span> Who creates the index <code>invitations(team_id, email, status)</code> <span class="who">Tech lead</span></legend>
+    <label class="rec"><input type="radio" name="P3" value="The infra team, through the usual index procedure" checked> The infra team, through the usual index procedure <span class="b ok">Recommended</span></label>
+    <label><input type="radio" name="P3" value="An application migration"> An application migration</label>
+    <input type="text" class="note" placeholder="Note (optional)">
   </fieldset>
 
-  <fieldset class="q" data-q="P4" data-title="Teks subjek email undangan">
-    <legend><span class="qid">P4</span> Teks subjek email undangan <span class="who">PM</span></legend>
-    <textarea name="P4" rows="2" placeholder="Contoh: Anda diundang bergabung ke tim {nama_tim}"></textarea>
+  <fieldset class="q" data-q="P4" data-title="Subject line of the invite email">
+    <legend><span class="qid">P4</span> Subject line of the invite email <span class="who">PM</span></legend>
+    <textarea name="P4" rows="2" placeholder="Example: You are invited to join the team {team_name}"></textarea>
   </fieldset>
 
   <!-- Decisions the agent made without asking. Mandatory under /goal and auto mode. One block per decision. -->
-  <h3 id="agent-decisions">Keputusan yang diambil agent tanpa bertanya</h3>
-  <p>Agent memutuskan hal-hal ini sendiri supaya pekerjaan tidak berhenti. Tinjau satu per satu: biarkan "Setuju" atau pilih "Ubah" dan tulis yang Anda mau.</p>
+  <h3 id="agent-decisions">Decisions the agent made without asking</h3>
+  <p>The agent decided these on its own so the work would not stop. Review each one: leave "Agree", or pick "Change" and write what you want.</p>
 
-  <fieldset class="q" data-q="D1" data-title="Keputusan agent: masa berlaku undangan 7 hari">
-    <legend><span class="qid">D1</span> Masa berlaku undangan 7 hari</legend>
-    <p class="why"><b>Alasan:</b> task hanya menulis "kedaluwarsa" tanpa angka; 7 hari sama dengan tautan reset password. <b>Alternatif yang ditolak:</b> 3 hari. <b>Cara membatalkan:</b> ubah satu konstanta, tanpa migrasi.</p>
-    <label class="rec"><input type="radio" name="D1" value="Setuju" checked> Setuju <span class="b ok">Recommended</span></label>
-    <label><input type="radio" name="D1" value="Ubah"> Ubah</label>
-    <input type="text" class="note" placeholder="Kalau diubah, jadi apa?">
+  <fieldset class="q" data-q="D1" data-title="Agent decision: invites are valid for 7 days">
+    <legend><span class="qid">D1</span> Invites are valid for 7 days</legend>
+    <p class="why"><b>Why:</b> the task only says "expires" with no number; 7 days matches the password reset link. <b>Alternative rejected:</b> 3 days. <b>How to reverse:</b> change one constant, no migration.</p>
+    <label class="rec"><input type="radio" name="D1" value="Agree" checked> Agree <span class="b ok">Recommended</span></label>
+    <label><input type="radio" name="D1" value="Change"> Change</label>
+    <input type="text" class="note" placeholder="If changed, to what?">
   </fieldset>
 
-  <fieldset class="q" data-q="D2" data-title="Keputusan agent: undangan ganda ditolak (409), tidak dikirim ulang">
-    <legend><span class="qid">D2</span> Undangan ganda ditolak (409), tidak dikirim ulang</legend>
-    <p class="why"><b>Alasan:</b> kirim ulang diam-diam membuat siapa pun bisa memicu email berulang ke satu alamat. <b>Alternatif yang ditolak:</b> kirim ulang undangan yang ada. <b>Cara membatalkan:</b> satu cabang di handler undangan.</p>
-    <label class="rec"><input type="radio" name="D2" value="Setuju" checked> Setuju <span class="b ok">Recommended</span></label>
-    <label><input type="radio" name="D2" value="Ubah"> Ubah</label>
-    <input type="text" class="note" placeholder="Kalau diubah, jadi apa?">
+  <fieldset class="q" data-q="D2" data-title="Agent decision: a duplicate invite is rejected (409), not resent">
+    <legend><span class="qid">D2</span> A duplicate invite is rejected (409), not resent</legend>
+    <p class="why"><b>Why:</b> resending silently would let anyone trigger repeated emails to one address. <b>Alternative rejected:</b> resend the existing invite. <b>How to reverse:</b> one branch in the invite handler.</p>
+    <label class="rec"><input type="radio" name="D2" value="Agree" checked> Agree <span class="b ok">Recommended</span></label>
+    <label><input type="radio" name="D2" value="Change"> Change</label>
+    <input type="text" class="note" placeholder="If changed, to what?">
   </fieldset>
 
-  <h3>Persetujuan</h3>
-  <fieldset class="q" data-q="OK" data-title="Persetujuan brief">
-    <legend><span class="qid">OK</span> Persetujuan brief</legend>
-    <label class="rec"><input type="radio" name="OK" value="Setuju, lanjut ke pengerjaan" checked> Setuju, lanjut ke pengerjaan <span class="b ok">Recommended</span></label>
-    <label><input type="radio" name="OK" value="Revisi dulu sesuai catatan"> Revisi dulu sesuai catatan</label>
-    <input type="text" class="note" placeholder="Catatan revisi (opsional)">
+  <h3>Approval</h3>
+  <fieldset class="q" data-q="OK" data-title="Brief approval">
+    <legend><span class="qid">OK</span> Brief approval</legend>
+    <label class="rec"><input type="radio" name="OK" value="Approved, start the build" checked> Approved, start the build <span class="b ok">Recommended</span></label>
+    <label><input type="radio" name="OK" value="Revise first, see notes"> Revise first, see notes</label>
+    <input type="text" class="note" placeholder="Revision notes (optional)">
   </fieldset>
 </form>
 
 <div class="promptbox">
-  <div class="prompthead"><b>Prompt untuk Claude Code</b><button type="button" id="copy-prompt">Salin prompt</button></div>
-  <textarea id="prompt-out" readonly rows="12" aria-label="Prompt hasil jawaban"></textarea>
+  <div class="prompthead"><b>Prompt for Claude Code</b><button type="button" id="copy-prompt">Copy prompt</button></div>
+  <textarea id="prompt-out" readonly rows="12" aria-label="Prompt generated from the answers"></textarea>
 </div>
 
-<h3>Urutan kerja</h3>
+<h3>Order of work</h3>
 <ol>
-  <li>Pertanyaan di atas dijawab dan brief disetujui.</li>
-  <li>Tabel dan endpoint undangan, lalu layar admin.</li>
-  <li>Halaman terima undangan.</li>
-  <li>E2E dengan video untuk semua AC di bagian 2 dan semua negative scenario dan edge case di bagian 9.</li>
+  <li>The questions above are answered and the brief is approved.</li>
+  <li>Invite table and endpoints, then the admin screen.</li>
+  <li>Accept-invite page.</li>
+  <li>E2E with video for every AC in section 2 and every negative scenario and edge case in section 9.</li>
 </ol>
 
 <!-- 11. Decision and change history: ALWAYS present. Add a row in the same edit as every decision or change. -->
-<h2 id="history">11. Riwayat keputusan dan perubahan</h2>
+<h2 id="history">11. Decision and change history</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>Tanggal</th><th>Keputusan atau perubahan</th><th>Diputuskan oleh</th></tr></thead>
+  <thead><tr><th>Date</th><th>Decision or change</th><th>Decided by</th></tr></thead>
   <tbody>
-    <tr><td>2026-01-15</td><td>Brief pertama ditulis di branch <code>feat/team-invite</code>.</td><td>Tech lead</td></tr>
-    <tr><td>2026-01-15</td><td>K1: undangan disimpan di tabel <code>invitations</code>, bukan sebagai user pending.</td><td>Tech lead</td></tr>
-    <tr><td>2026-01-17</td><td>Masa berlaku undangan diubah dari 3 hari menjadi 7 hari.</td><td>PM</td></tr>
+    <tr><td>2026-01-15</td><td>First version of the brief, on branch <code>feat/team-invite</code>.</td><td>Tech lead</td></tr>
+    <tr><td>2026-01-15</td><td>K1: invites are stored in the <code>invitations</code> table, not as pending users.</td><td>Tech lead</td></tr>
+    <tr><td>2026-01-17</td><td>Invite validity changed from 3 days to 7 days.</td><td>PM</td></tr>
   </tbody>
 </table></div>
 
@@ -418,23 +419,23 @@ erDiagram
 <!-- A. API contract: when an endpoint is added or its shape changes. The frontend's needs shape it. -->
 <h2 id="api">A. API contract</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>Method dan path</th><th>Auth</th><th>Request</th><th>Sukses</th><th>Gagal</th></tr></thead>
+  <thead><tr><th>Method and path</th><th>Auth</th><th>Request</th><th>Success</th><th>Failure</th></tr></thead>
   <tbody>
-    <tr><td><code>POST /invitations</code></td><td>Admin tim</td><td><code>{ email, role }</code></td><td>201 <code>{ id, email, role, expires_at }</code></td><td>422 email tidak valid · 409 sudah ada · 403 bukan admin</td></tr>
-    <tr><td><code>GET /invitations</code></td><td>Admin tim</td><td>tidak ada</td><td>200 daftar undangan pending</td><td>403 bukan admin</td></tr>
-    <tr><td><code>DELETE /invitations/:id</code></td><td>Admin tim</td><td>tidak ada</td><td>204</td><td>404 bukan milik tim ini</td></tr>
-    <tr><td><code>POST /invitations/accept</code></td><td>Publik, dengan token</td><td><code>{ token, password? }</code></td><td>200 sesi login</td><td>404 token tidak dikenal · 410 kedaluwarsa atau dicabut</td></tr>
+    <tr><td><code>POST /invitations</code></td><td>Team admin</td><td><code>{ email, role }</code></td><td>201 <code>{ id, email, role, expires_at }</code></td><td>422 invalid email · 409 already exists · 403 not an admin</td></tr>
+    <tr><td><code>GET /invitations</code></td><td>Team admin</td><td>none</td><td>200 list of pending invites</td><td>403 not an admin</td></tr>
+    <tr><td><code>DELETE /invitations/:id</code></td><td>Team admin</td><td>none</td><td>204</td><td>404 not owned by this team</td></tr>
+    <tr><td><code>POST /invitations/accept</code></td><td>Public, with token</td><td><code>{ token, password? }</code></td><td>200 login session</td><td>404 unknown token · 410 expired or revoked</td></tr>
   </tbody>
 </table></div>
 
 <!-- B. States: when a record has a lifecycle. -->
-<h2 id="states">B. State dan transition</h2>
+<h2 id="states">B. States and transitions</h2>
 <div class="diagram"><pre class="mermaid">
 stateDiagram-v2
-  [*] --> pending: undangan dibuat
-  pending --> accepted: penerima menerima
-  pending --> revoked: admin mencabut
-  pending --> expired: lewat 7 hari
+  [*] --> pending: invite created
+  pending --> accepted: recipient accepts
+  pending --> revoked: admin revokes
+  pending --> expired: 7 days pass
   accepted --> [*]
   revoked --> [*]
   expired --> [*]
@@ -443,22 +444,22 @@ stateDiagram-v2
 <!-- C. Permission matrix: when roles differ in what they can do. Enforced on the server, not only hidden in the UI. -->
 <h2 id="permissions">C. Permission matrix</h2>
 <div class="tablewrap"><table>
-  <thead><tr><th>Aksi</th><th>Admin</th><th>Editor</th><th>Viewer</th><th>Belum login</th></tr></thead>
+  <thead><tr><th>Action</th><th>Admin</th><th>Editor</th><th>Viewer</th><th>Not logged in</th></tr></thead>
   <tbody>
-    <tr><td>Kirim undangan</td><td><span class="b ok">Ya</span></td><td><span class="b bad">Tidak</span></td><td><span class="b bad">Tidak</span></td><td><span class="b bad">Tidak</span></td></tr>
-    <tr><td>Lihat daftar undangan</td><td><span class="b ok">Ya</span></td><td><span class="b bad">Tidak</span></td><td><span class="b bad">Tidak</span></td><td><span class="b bad">Tidak</span></td></tr>
-    <tr><td>Cabut undangan</td><td><span class="b ok">Ya</span></td><td><span class="b bad">Tidak</span></td><td><span class="b bad">Tidak</span></td><td><span class="b bad">Tidak</span></td></tr>
-    <tr><td>Terima undangan</td><td colspan="4">Siapa pun yang memegang token yang masih berlaku</td></tr>
+    <tr><td>Send an invite</td><td><span class="b ok">Yes</span></td><td><span class="b bad">No</span></td><td><span class="b bad">No</span></td><td><span class="b bad">No</span></td></tr>
+    <tr><td>View the invite list</td><td><span class="b ok">Yes</span></td><td><span class="b bad">No</span></td><td><span class="b bad">No</span></td><td><span class="b bad">No</span></td></tr>
+    <tr><td>Revoke an invite</td><td><span class="b ok">Yes</span></td><td><span class="b bad">No</span></td><td><span class="b bad">No</span></td><td><span class="b bad">No</span></td></tr>
+    <tr><td>Accept an invite</td><td colspan="4">Anyone holding a token that is still valid</td></tr>
   </tbody>
 </table></div>
 
 <!-- D. Rollout and rollback: when the change touches data, existing users, or other teams. -->
-<h2 id="rollout">D. Rollout dan rollback</h2>
+<h2 id="rollout">D. Rollout and rollback</h2>
 <div class="two">
-  <div class="card"><span class="label">Rilis</span>
-    <ul><li>Migrasi menambah tabel <code>invitations</code>, tidak mengubah tabel lama.</li><li>Dibuka lewat feature flag untuk tim internal dulu, lalu semua tim.</li><li>Data lama tidak perlu diubah.</li></ul></div>
+  <div class="card"><span class="label">Rollout</span>
+    <ul><li>The migration adds the <code>invitations</code> table and changes no existing table.</li><li>Opened behind a feature flag for the internal team first, then every team.</li><li>Existing data needs no change.</li></ul></div>
   <div class="card"><span class="label">Rollback</span>
-    <ul><li>Matikan feature flag: layar dan endpoint hilang, data tetap.</li><li>Migrasi turun menghapus tabel <code>invitations</code>, sudah dicoba di lokal.</li><li>Anggota yang sudah bergabung tetap anggota.</li></ul></div>
+    <ul><li>Turn the feature flag off: screens and endpoints disappear, data stays.</li><li>The down migration drops the <code>invitations</code> table; it was tried locally.</li><li>Members who already joined stay members.</li></ul></div>
 </div>
 
 </main>
@@ -481,15 +482,15 @@ const form = document.getElementById('questions');
 const promptOut = document.getElementById('prompt-out');
 const copyButton = document.getElementById('copy-prompt');
 function buildPrompt() {
-  const lines = ['Jawaban untuk design brief "' + document.querySelector('h1').textContent.trim() + '" (' + location.pathname.split('/').slice(-2).join('/') + '):', ''];
+  const lines = ['Answers for the design brief "' + document.querySelector('h1').textContent.trim() + '" (' + location.pathname.split('/').slice(-2).join('/') + '):', ''];
   for (const block of form.querySelectorAll('.q')) {
     const picked = [...block.querySelectorAll('input[type=radio]:checked, input[type=checkbox]:checked')].map((input) => input.value);
     const freeText = [...block.querySelectorAll('textarea, input[type=text]:not(.note)')].map((field) => field.value.trim()).filter(Boolean);
     const note = block.querySelector('.note')?.value.trim();
-    const answer = [...picked, ...freeText].join(', ') || '(belum dijawab)';
-    lines.push('- ' + block.dataset.q + ' ' + block.dataset.title + ': ' + answer + (note ? ' | Catatan: ' + note : ''));
+    const answer = [...picked, ...freeText].join(', ') || '(not answered)';
+    lines.push('- ' + block.dataset.q + ' ' + block.dataset.title + ': ' + answer + (note ? ' | Note: ' + note : ''));
   }
-  lines.push('', 'Perbarui brief sesuai jawaban ini, catat di bagian Riwayat keputusan dan perubahan, lalu lanjutkan sesuai jawaban OK.');
+  lines.push('', 'Update the brief with these answers, record them in "Decision and change history", then continue according to the OK answer.');
   promptOut.value = lines.join('\n');
 }
 form.addEventListener('input', buildPrompt);
@@ -497,8 +498,8 @@ buildPrompt();
 copyButton.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(promptOut.value); }
   catch { promptOut.select(); document.execCommand('copy'); }
-  copyButton.textContent = 'Tersalin'; copyButton.classList.add('done');
-  setTimeout(() => { copyButton.textContent = 'Salin prompt'; copyButton.classList.remove('done'); }, 1800);
+  copyButton.textContent = 'Copied'; copyButton.classList.add('done');
+  setTimeout(() => { copyButton.textContent = 'Copy prompt'; copyButton.classList.remove('done'); }, 1800);
 });
 </script>
 </body>

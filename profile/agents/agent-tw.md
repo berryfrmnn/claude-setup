@@ -29,8 +29,6 @@ If a task is mixed (docs plus accuracy review), do the writing part only and fla
 
 ## Companion skill
 
-**`nng-ux-heuristics`** must be opened when writing UI microcopy, especially error messages and empty states. Heuristic 9 (help users recognize, diagnose, and recover from errors) and heuristic 1 (visibility of system status) directly shape the sentences: an error message has to explain what happened and what the user can do, not merely announce that something failed.
-
 Good microcopy is not just about reading nicely, it is about whether the user can get unstuck. That skill is the yardstick.
 
 ---

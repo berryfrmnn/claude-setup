@@ -53,8 +53,6 @@ This profile installs **22 official skills from the Flutter repo** (`flutter/age
 - `dart-build-cli-app`: entrypoint structure and exit codes for CLIs
 - `dart-use-ffigen` and `dart-setup-ffi-assets`: FFI bindings to C or C++
 
-**`nng-ux-heuristics`** is for designing or assessing the interface: empty states, loading states, error handling, feedback to the user, and readability.
-
 **What you still have to check yourself.** None of the skills above state which Flutter and Dart versions this project uses. Before writing code, confirm:
 
 ```bash

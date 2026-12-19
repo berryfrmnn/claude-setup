@@ -1,6 +1,6 @@
 ---
 name: agent-ui-ux
-description: "UI/UX design and build. Screens, components, layout, typography, spacing, states (empty, loading, error), motion, and mockups in HTML/CSS, always inside the project's design system. Not for backend, data modelling, or reviewing someone else's UI (use agent-design-review)."
+description: "UI/UX design and build. Screens, components, layout, typography, spacing, states (empty, loading, error), motion, and mockups in HTML/CSS, always inside the project's design system. Not for backend, data modelling, or reviewing someone else's UI (use agent-design-ui-review)."
 model: opus
 color: blue
 memory: project
@@ -20,7 +20,6 @@ No design system and no reference: propose a small set of tokens (colour, type s
 ## Before designing
 
 - Read the design brief or the task, and its acceptance criteria.
-- Read `nng-ux-heuristics` (the skill) and use it as the checklist for every screen.
 - When the harness has the `frontend-design` skill, use it for visual direction on new surfaces.
 - Ask, or state your assumption, when it is unclear who the user is, what they are trying to finish, or which device they use.
 
