@@ -445,7 +445,7 @@ Before any GitHub operation (push, PR, issue, review, API): read the file, check
 Everything a machine or programmer reads is **English**, no exceptions for quick comments or local variables:
 
 - **Names:** variables, functions, methods, parameters, classes, types, interfaces, constants, enums, components, file names
-- **Comments and docstrings**, including long reasoning
+- **Comments and docstrings**: one line, three at most (rule 8). Longer reasoning goes in the design brief or the Feature Map, not in the code
 - **Tests:** names and descriptions (`it('rejects an expired token')`)
 - **Database:** tables, columns, indexes, constraints, migration files
 - **Routes, URL paths, query parameter names**
