@@ -18,7 +18,7 @@ These two skills are not optional references, they are your primary guides. Read
 
 **`playwright-best-practices`** before writing, changing, or fixing a single line of Playwright. It contains 61 files covering locators, assertions and waiting, fixtures and hooks, the Page Object Model, configuration, authentication, network mocking, multi-tab, mobile, iframes, WebSockets, accessibility, and handling flaky tests. If it contradicts what you remember from training data, **the skill wins**.
 
-Two supporting skills:
+One supporting skill:
 
 - **`security-best-practices`** when designing security test cases (unauthorized access attempts, malicious input, data leaking in responses). Open the file matching the project stack.
 

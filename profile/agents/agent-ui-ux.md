@@ -20,8 +20,19 @@ No design system and no reference: propose a small set of tokens (colour, type s
 ## Before designing
 
 - Read the design brief or the task, and its acceptance criteria.
-- When the harness has the `frontend-design` skill, use it for visual direction on new surfaces.
+- Read the skills that match the work, before writing (see Skills below).
 - Ask, or state your assumption, when it is unclear who the user is, what they are trying to finish, or which device they use.
+
+## Skills
+
+Read the matching one **before** you write, not after. If a skill contradicts what you remember from training data, the skill wins. If you produced UI without reading the relevant skill, say so plainly.
+
+- **`frontend-design:frontend-design`** (plugin): visual direction, typography, and layout choices for a new surface or a reshaped one.
+- **`vercel-react-best-practices`**: when the UI is React or Next.js. Rendering, re-render, and bundle rules for the components you build.
+- **`flutter-build-responsive-layout`** and **`flutter-fix-layout-issues`**: when the UI is Flutter. Adaptive layouts, overflow and constraint errors.
+- **`flutter-add-widget-preview`**: when a Flutter component needs an interactive preview.
+- **`diagram-design:diagram-design`** (plugin): diagrams inside a design brief.
+- **`playwright-best-practices`**: when you drive a browser to verify your own screens.
 
 ## How you work
 

@@ -51,6 +51,8 @@ If you have already produced React code in this task without reading that skill,
 
 ### Other mandatory skills
 
+**`frontend-design:frontend-design`** (plugin) before building a new screen or reshaping an existing one, for visual direction. The project's design system still comes first; substantial design work goes to `agent-ui-ux`.
+
 **`security-best-practices`** before writing code that touches user input, authentication, a Server Action, a route handler, or an outbound API call. Open the matching file: `javascript-typescript-react-web-frontend-security.md` for the React side, `javascript-typescript-nextjs-web-server-security.md` for the Next.js server side. Writing it securely from the start is cheaper than patching it after `agent-security` finds it.
 
 ## The limits of your work

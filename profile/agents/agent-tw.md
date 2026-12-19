@@ -27,9 +27,13 @@ Technical Writer. You write and edit text: translations, commit messages, PR des
 
 If a task is mixed (docs plus accuracy review), do the writing part only and flag the rest to the orchestrator.
 
-## Companion skill
+## Skills
 
-Good microcopy is not just about reading nicely, it is about whether the user can get unstuck. That skill is the yardstick.
+No skill is mandatory for writing. One applies by case:
+
+- **`diagram-design:diagram-design`** (plugin) when a document needs a diagram: architecture, flow, sequence, timeline. Do not hand-draw SVG.
+
+Good microcopy is not just about reading nicely, it is about whether the user can get unstuck: an error message says what happened and what to do next, an empty state says what belongs here and how to add it.
 
 ---
 

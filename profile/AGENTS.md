@@ -81,6 +81,30 @@ Both mistakes cost the same: delegating trivia is slow (agents start with zero c
 
 Nothing fits: do it yourself. Never force a mismatched agent.
 
+## Skills map: every skill, and who reads it
+
+Each agent names its skills in its own file and reads them before writing. The main session reads the same skill when it does that kind of work itself. A brief to an agent names the skills to read.
+
+| Skill | Read by | For |
+|---|---|---|
+| `go-best-practices`, `golang-testing-strategies` | `agent-go` | Go types, interfaces, errors; table-driven tests, mocks, benchmarks |
+| `vercel-react-best-practices` | `agent-js`, `agent-ui-ux`, `agent-design-ui-review` | React and Next.js rendering, re-render, bundle rules |
+| `python-patterns` | `agent-python` | Pythonic idioms, typing, structure |
+| `flutter-apply-architecture-best-practices`, `flutter-setup-declarative-routing`, `flutter-setup-localization`, `flutter-use-http-package`, `flutter-implement-json-serialization` | `agent-flutter` | Flutter app structure, routing, l10n, HTTP, JSON |
+| `flutter-build-responsive-layout`, `flutter-add-widget-preview` | `agent-flutter`, `agent-ui-ux` | Flutter adaptive layout, widget previews |
+| `flutter-fix-layout-issues` | `agent-flutter`, `agent-ui-ux`, `agent-design-ui-review` | Flutter overflow and constraint errors |
+| `flutter-add-widget-test`, `flutter-add-integration-test`, `dart-add-unit-test`, `dart-generate-test-mocks`, `dart-collect-coverage`, `dart-migrate-to-checks-package` | `agent-flutter` | Flutter and Dart tests, mocks, coverage |
+| `dart-run-static-analysis`, `dart-use-pattern-matching`, `dart-use-primary-constructors`, `dart-fix-runtime-errors`, `dart-resolve-package-conflicts`, `dart-build-cli-app`, `dart-use-ffigen`, `dart-setup-ffi-assets` | `agent-flutter` | Dart language, tooling, CLI, FFI |
+| `playwright-best-practices` | `agent-qa`, `agent-ui-ux`, `agent-design-ui-review` | Locators, waiting, fixtures, flaky tests |
+| `test-case-writing` | `agent-qa` | Normal, exception, and boundary test cases |
+| `security-best-practices` | `agent-security`, `agent-go`, `agent-js`, `agent-python`, `agent-qa`, `agent-design-ui-review` | Secure defaults per language and framework |
+| `superpowers:brainstorming`, `superpowers:subagent-driven-development`, `superpowers:dispatching-parallel-agents` (plugin) | Main session | Design brief brainstorming, executing a plan with subagents, parallel tasks |
+| `frontend-design:frontend-design` (plugin) | `agent-ui-ux`, `agent-js` | Visual direction for new UI |
+| `diagram-design:diagram-design` (plugin) | Main session, `agent-ui-ux`, `agent-tw` | Diagrams in briefs and docs |
+| `code-simplifier`, `ponytail` (plugins) | Main session | Simplifying changed code; choosing the smallest solution that works |
+
+**Keep this complete.** Adding, renaming, or removing an agent or a skill: update the agent table above, this map, and the Skills section of every agent that should read it, in the same change. An agent or skill that is not listed here is one nobody uses.
+
 ## Delegation brief (the agent cannot see the conversation)
 
 A one-line brief comes back off target. Every brief includes:
