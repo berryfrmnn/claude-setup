@@ -57,7 +57,7 @@ Claude asks with clickable options at these moments. The recommended option alwa
 | A feature is finished | Run E2E with video and write the HTML report? | Yes, with video |
 | After an E2E or smoke test | Keep the scenarios as an automated regression suite? | Yes |
 | Before a commit or PR | Run a medium code review and a security audit? | Code review medium |
-| Work, a `/goal`, or an auto mode run is finished | Commit, push, or open a PR? Claude never does any of them unless told in the current session, even if memory says otherwise | Commit only |
+| Work, a `/goal`, or an auto mode run is finished | Commit, push, or open a PR? Claude never does any of them unless told in the current session, even if memory says otherwise. It shows a suggested commit message you can run by hand | Nothing, commit yourself |
 | A new branch is needed | Branch name for this feature? | One branch per feature until release |
 | The repo has no `docs/` folder | Create `docs/`? | Yes |
 | A change touches a database query | Record the indexes in `docs/db-index/<feature>.md`? | Yes |

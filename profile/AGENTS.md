@@ -361,9 +361,10 @@ Still applies without the agent:
 
 ### Commit, push, PR: only when told in this session
 
-- **Never run `git commit`, `git push`, or open, merge, or tag a PR unless the user told you to in the current session.** Finished work is not an instruction. Neither is auto mode, `/goal`, a plan step that says "commit", what you did in an earlier session, or a memory note saying "always commit" or "always push". Memory may tell you the preferred format; it never carries the permission. **Every new session starts with no permission.**
-- **When the work is finished** (a task, a `/goal`, an auto mode run): leave the changes uncommitted and ask once with the question tool, naming the branch and what changed. Options, in the user's language: **Commit only (Recommended)** · Commit and push · Commit, push, and open a PR · Nothing, leave the changes as they are.
-- The answer covers that change set only. More work later in the session: ask again, unless the user said something like "commit and push everything for the rest of this session".
+- **Never run `git commit`, `git push`, or open, merge, or tag a PR unless the user told you to in the current session.** Finished work is not an instruction. Neither is auto mode, `/goal`, a plan step that says "commit", what you did in an earlier session, or a memory note saying "always commit" or "always push". Memory may tell you the preferred format and the user's usual choice; it never carries the permission. **Every new session starts with no permission.**
+- **When the work is finished** (a task, a `/goal`, an auto mode run): leave the changes uncommitted, **show a recommendation the user can run by hand** (branch, files to include, a commit message in the repo's format), then ask once with the question tool. Options, in the user's language: **Nothing, I will commit myself (Recommended)** · Commit with that message · Commit and push · Commit, push, and open a PR.
+- The answer covers that change set only. More work later in the session: ask again, unless the user said to commit automatically for the rest of the session.
+- **The user agrees to automatic commits: save that to memory**, with its scope (commit only or also push, which repo). In a later session that memory makes their choice the recommended option in the first end-of-work question; it takes effect for the session only after they confirm it there.
 - Ask it after the code review and security question (rule 1), so nothing is committed before review.
 - Nobody there to answer (unattended run): commit nothing, and say in the report that the changes are uncommitted and on which branch.
 
