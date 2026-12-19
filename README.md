@@ -41,8 +41,8 @@ Claude akan menyebutkannya lagi di akhir pemasangan.
 | `templates/design-brief.html` | Contoh design brief standar: ringkasan, task dan AC, keputusan, flowchart, sequence, ERD, mockup, skenario negatif. Buka di browser untuk melihat hasilnya |
 | `templates/e2e-report-example/` | Contoh laporan E2E dengan video, chapter, dan screenshot |
 | `e2e/` | Perekam E2E (`recorder.mjs`) dan pembuat laporan (`build-report.mjs`). Sekali jalan menghasilkan video, screenshot, dan hasil per langkah. Lihat `e2e/README.md` |
-| `agents/` | 8 agent khusus: Go, JS, Python, Flutter, ESP32, QA, security, technical writer |
-| `skills/` | 31 skill (React, Go, Python, Flutter, Playwright, UX, test case, security) |
+| `agents/` | 9 agent khusus: Go, JS, Python, Flutter, UI/UX, design review, QA, security, technical writer |
+| `skills/` | 30 skill (React, Go, Python, Flutter, Playwright, UX heuristics, test case, security) |
 | `settings.json` | Model, statusline, hook pengaman git, hook rtk, 5 plugin |
 | `hooks/guard-git-push.sh` | Menolak force push dan push langsung ke branch terlindungi |
 | `mcp-servers.example.json` | `chrome-devtools` dan `playwright` (wajib), `clickup` (disarankan), dua lainnya opsional |

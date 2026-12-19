@@ -73,7 +73,8 @@ Both mistakes cost the same: delegating trivia is slow (agents start with zero c
 | React and Next.js frontend | `agent-js` |
 | Python: structure, typing, tooling, async | `agent-python` |
 | Flutter: UI/Data/Domain layers, MVVM, Repository, widgets | `agent-flutter` |
-| ESP32/ESP-IDF firmware: FreeRTOS, peripherals, OTA, partitions, panics | `agent-esp32` |
+| UI/UX design and build: screens, components, states, mockups, inside the design system | `agent-ui-ux` |
+| Design review of UI changes in a live browser (report only, never edits) | `agent-design-review` |
 | Manual QA test cases, Playwright tests, browser verification | `agent-qa` |
 | Security audits (report only, never edits) | `agent-security` |
 | Translation, commits, PR descriptions, docs, microcopy | `agent-tw` |

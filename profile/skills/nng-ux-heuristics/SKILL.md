@@ -1,216 +1,81 @@
 ---
-name: NNG UX Heuristics
-description: Jakob Nielsen's 10 usability heuristics with modern 2025+ interpretations, evaluation methodology, and severity rating framework. Foundation for all UX evaluation work.
-triggers:
-  - heuristic evaluation
-  - usability review
-  - UX principles
-  - Nielsen heuristics
-  - usability heuristics
-  - UX audit
+name: nng-ux-heuristics
+description: Jakob Nielsen's 10 usability heuristics as a practical checklist for web and mobile screens, with the 0-4 severity scale and a finding format. Use when designing or changing a screen a user sees, reviewing a UI, or writing error messages and empty states.
 ---
 
-# NNG UX Heuristics — Modern Evaluation Framework
+# Usability heuristics: checklist and severity
 
-## Foundation
+Nielsen's 10 heuristics are rules of thumb for spotting usability problems. They are not laws and they carry no numbers: a heuristic says where to look, the real screen and the real user say whether it is a problem.
 
-Jakob Nielsen's 10 usability heuristics remain the most validated and widely-used framework for evaluating interface quality. Originally published in 1994 and continuously refined by Nielsen Norman Group, these heuristics apply universally across platforms, devices, and interaction paradigms — from traditional GUIs to AI-native and spatial interfaces.
+Three rules for using this skill:
 
-### The Core Philosophy (Don Norman + Jakob Nielsen)
+1. **The project's design system and existing patterns come first.** A heuristic never justifies a component, colour, or flow that breaks the product's own conventions. Conflict: report it, do not resolve it yourself.
+2. **Judge the rendered screen, not the code.** Open the page, use it, then write the finding.
+3. **No invented evidence.** Never attach a percentage, a multiplier, or "studies show" to a finding unless you can cite the source. Describe what the user sees and what goes wrong.
 
-Usability is not optional decoration — it is the fundamental determinant of whether a product succeeds. Every interface element must earn its place by serving user goals. The system exists to serve the user, never the reverse.
+## The 10 heuristics, with what to check
 
-## The 10 Heuristics — Modern Interpretation
+| # | Heuristic | Check on the screen |
+|---|---|---|
+| H1 | **Visibility of system status** | Does every action give feedback (loading, saved, failed)? Does a slow step say what it is doing? Can the user tell where they are? |
+| H2 | **Match between system and the real world** | Are labels in the user's words, not internal or database terms? Is information in the order the user thinks about it? |
+| H3 | **User control and freedom** | Can the user back out, cancel, close, undo? Is the exit visible? Does a mistake cost a full restart? |
+| H4 | **Consistency and standards** | Does the same word, icon, colour, and position mean the same thing everywhere in the product? Does it follow platform conventions? |
+| H5 | **Error prevention** | Are impossible or dangerous inputs prevented (constraints, sensible defaults, disabled states with a reason)? Is an irreversible action clearly marked? |
+| H6 | **Recognition rather than recall** | Is what the user needs visible on this screen, or must they remember it from another one? Are options shown instead of typed from memory? |
+| H7 | **Flexibility and efficiency of use** | Is the common path short? Are there shortcuts or bulk actions where users repeat work, without getting in a beginner's way? |
+| H8 | **Aesthetic and minimalist design** | Does every element on the screen serve the task? Is the primary action obvious? Is rarely needed information out of the way? |
+| H9 | **Help users recognize, diagnose, and recover from errors** | Does the error say, in plain language, what happened and what to do next? Is it shown next to the field or action that caused it? |
+| H10 | **Help and documentation** | Where the screen is not self-explanatory, is there short help in context (hint text, empty state guidance)? |
 
-### H1: Visibility of System Status
+## States every screen must be checked in
 
-The system must always keep users informed about what is going on through appropriate feedback within reasonable time.
+A screen reviewed only with ideal data is not reviewed. Check each state that can occur:
 
-**Modern application:**
-- Show loading states with progress indicators, not spinners alone — communicate *what* is happening
-- AI systems must indicate when they are processing, uncertain, or complete
-- Real-time collaboration needs presence indicators and change attribution
-- Background processes require persistent but non-intrusive status communication
-- Skeleton screens communicate structure before content arrives
+- **Empty:** no data yet. Says what belongs here and how to add the first item.
+- **Loading:** shows that something is happening; layout does not jump when data arrives.
+- **Error:** request failed, validation failed, permission denied. Message is specific and recoverable.
+- **Partial and extreme:** one item, hundreds of items, very long text, missing optional fields.
+- **Success:** the user can tell the action worked and what to do next.
 
-**Severity when violated:** High — users who cannot determine system state abandon tasks at 3x the normal rate.
+## Trade-offs, not absolutes
 
-### H2: Match Between System and Real World
+Heuristics pull against each other. Name the trade-off instead of applying one blindly:
 
-The system must speak the users' language, with words, phrases, and concepts familiar to the user rather than system-oriented terms. Follow real-world conventions, making information appear in a natural and logical order.
+- **Confirmation vs undo (H3, H5):** a confirmation dialog on every action trains users to click through. Prefer undo for reversible actions; keep confirmation for what cannot be undone.
+- **Validation timing (H5, H9):** validating while the user is still typing shows errors too early. Validate when the user leaves the field or submits, and clear the error as soon as it is fixed.
+- **Status vs minimalism (H1, H8):** show status that changes what the user does; drop status that is only decoration.
+- **Consistency vs a better local solution (H4):** a one-off improvement that breaks the pattern usually costs more than it gives. Raise it as a product-wide change.
 
-**Modern application:**
-- Use domain-specific language appropriate to the audience — medical apps use clinical terms for clinicians, plain language for patients
-- AI confidence should be expressed in human-understandable terms, not raw probabilities
-- Icon metaphors must evolve — the floppy disk "save" icon persists but new domains need fresh metaphors
-- Voice interfaces must match conversational expectations and cultural norms
-- Spatial interfaces must respect physical-world affordances (gravity, proximity, occlusion)
+## Severity scale (0 to 4)
 
-**Severity when violated:** Medium-High — vocabulary mismatch causes 40%+ error rates in form completion.
+| Rating | Meaning | Action |
+|---|---|---|
+| 0 | Not a usability problem | None |
+| 1 | Cosmetic: noticed, does not slow anyone down | Fix when convenient |
+| 2 | Minor: causes hesitation or a small detour | Fix in normal priority |
+| 3 | Major: users get stuck, make errors, or need help | Fix before release |
+| 4 | Catastrophe: the task cannot be completed, or data or money is lost | Blocks release |
 
-### H3: User Control and Freedom
+Rate by three questions: how many users hit it, how much it costs them each time, and whether they can get past it on their own. When unsure between two ratings, pick the lower one and say why.
 
-Users often perform actions by mistake. The system must provide a clearly marked "emergency exit" to leave an unwanted state without going through an extended process. Support undo and redo.
+## Finding format
 
-**Modern application:**
-- Every destructive action requires confirmation with clear consequences stated
-- Multi-level undo (not just single-step) is the baseline expectation
-- AI-generated content must be editable, rejectable, and regenerable
-- Autosave with version history replaces manual save paradigms
-- Gesture-based interfaces need clear gesture cancellation paths
+```
+ID:           UX-<n>
+Where:        <screen> > <section> > <component>, state: <empty|loading|error|...>
+Heuristic:    H<n> <name>
+Severity:     <0-4>, <one-line reason>
+What happens: <what the user sees and does, in behavioural terms>
+Why it hurts: <what the user expected, and what it costs them>
+Evidence:     <screenshot or exact steps to reproduce>
+Suggestion:   <the outcome wanted; name an existing component or pattern if one fits>
+```
 
-**Severity when violated:** Critical — lack of undo is the #1 source of user anxiety and data loss complaints.
+Describe the problem before the fix, and write from the user's side: "the user cannot tell which filter is active", not "the chip lacks a selected style".
 
-### H4: Consistency and Standards
+## Limits of a heuristic review
 
-Users should not have to wonder whether different words, situations, or actions mean the same thing. Follow platform conventions.
+A heuristic review by one evaluator finds likely problems, not all problems, and it produces opinions, not measurements. It does not replace watching real users or reading real analytics. Say so in the report instead of overstating confidence.
 
-**Modern application:**
-- Follow platform-specific patterns: iOS Human Interface Guidelines, Material Design 3, Fluent Design
-- Internal consistency across product suite matters as much as platform consistency
-- Design tokens enforce consistency programmatically — do not rely on manual enforcement
-- AI behavior consistency: same prompt patterns should produce predictably similar interaction styles
-- Cross-device consistency: the experience must feel unified across mobile, desktop, and wearable
-
-**Severity when violated:** Medium — inconsistency increases learning time by 25-50% and erodes trust.
-
-### H5: Error Prevention
-
-Even better than good error messages is a careful design which prevents a problem from occurring in the first place. Either eliminate error-prone conditions or check for them and present users with a confirmation option before they commit to the action.
-
-**Modern application:**
-- Inline validation as users type, not on submission
-- Smart defaults reduce decision fatigue and error opportunity
-- Constrained inputs (date pickers, dropdowns) prevent format errors
-- AI should flag potential issues before users commit (smart warnings)
-- Dangerous zones in interfaces should have increased friction (confirmation dialogs, delay timers)
-
-**Severity when violated:** High — prevention is 10x cheaper than recovery.
-
-### H6: Recognition Rather Than Recall
-
-Minimize the user's memory load by making elements, actions, and options visible. The user should not have to remember information from one part of the interface to another. Information required to use the design should be visible or easily retrievable.
-
-**Modern application:**
-- Recent items, favorites, and contextual suggestions reduce memory burden
-- Command palettes (Cmd+K pattern) combine recognition with speed
-- AI-powered suggestions surface relevant actions based on context
-- Breadcrumbs, progress indicators, and contextual help maintain orientation
-- Auto-complete and type-ahead search leverage recognition over recall
-
-**Severity when violated:** Medium — excessive recall demands cause 60% task abandonment in complex workflows.
-
-### H7: Flexibility and Efficiency of Use
-
-Accelerators — unseen by the novice user — may speed up the interaction for the expert user such that the system can cater to both inexperienced and experienced users. Allow users to tailor frequent actions.
-
-**Modern application:**
-- Keyboard shortcuts with discoverable overlay (hold modifier key to reveal)
-- Customizable toolbars and workflows for power users
-- Progressive disclosure: simple by default, powerful on demand
-- AI adapts to user skill level over time — suggesting shortcuts to frequent users
-- Batch operations and bulk editing for data-heavy workflows
-
-**Severity when violated:** Low-Medium for basic use, High for professional/enterprise tools.
-
-### H8: Aesthetic and Minimalist Design
-
-Dialogues should not contain information which is irrelevant or rarely needed. Every extra unit of information in a dialogue competes with the relevant units of information and diminishes their relative visibility.
-
-**Modern application (Dieter Rams: "Less, but better"):**
-- Content-to-chrome ratio should favor content — minimize interface overhead
-- Progressive disclosure over cluttered screens
-- White space is a design element, not wasted space
-- Information density must match user expertise — dashboards for analysts, simplified views for casual users
-- AI interfaces should show results first, process second
-
-**Severity when violated:** Medium — cluttered interfaces reduce task completion by 20% and user satisfaction by 40%.
-
-### H9: Help Users Recognize, Diagnose, and Recover from Errors
-
-Error messages should be expressed in plain language (no codes), precisely indicate the problem, and constructively suggest a solution.
-
-**Modern application:**
-- Error messages must state: what happened, why it happened, and exactly how to fix it
-- Inline errors positioned near the source, not in distant toast notifications
-- AI failures should explain limitations honestly and suggest alternatives
-- Network errors should offer retry with offline capability where possible
-- Form validation errors must persist until resolved and disappear immediately once fixed
-
-**Severity when violated:** High — poor error recovery doubles support ticket volume.
-
-### H10: Help and Documentation
-
-Even though it is better if the system can be used without documentation, it may be necessary to provide help and documentation. Any such information should be easy to search, focused on the user's task, list concrete steps, and not be too large.
-
-**Modern application:**
-- Contextual help tooltips and inline guidance over separate documentation portals
-- Onboarding flows that teach by doing, not by reading
-- AI-powered help that answers natural language questions about the interface
-- Empty states as teaching moments — guide first-time users to valuable actions
-- Searchable, task-oriented help organized by user goals, not feature names
-
-**Severity when violated:** Low for simple apps, High for complex professional tools.
-
-## Heuristic Evaluation Methodology
-
-### Preparation Phase
-1. Define the scope: which flows, screens, or components to evaluate
-2. Select 3-5 evaluators with diverse expertise (NNG recommends 3-5 for optimal cost-benefit)
-3. Prepare user personas and key task scenarios
-4. Set severity rating scale (0-4, defined below)
-
-### Evaluation Phase
-1. Each evaluator independently reviews the interface against all 10 heuristics
-2. Walk through each task scenario noting violations
-3. Rate each violation by severity (see scale)
-4. Capture screenshots or recordings of each issue
-5. Note which heuristic(s) each violation maps to
-
-### Severity Rating Scale
-- **0 — Not a usability problem:** Cosmetic only, no user impact
-- **1 — Cosmetic problem:** Fix when convenient, low priority
-- **2 — Minor usability problem:** Causes slight delays, fix with moderate priority
-- **3 — Major usability problem:** Causes significant difficulty, fix with high priority
-- **4 — Usability catastrophe:** Prevents task completion, must fix before release
-
-### Reporting Phase
-1. Consolidate findings across evaluators
-2. Deduplicate and merge related issues
-3. Prioritize by severity × frequency × user impact
-4. Generate actionable recommendations with specific implementation guidance
-5. Track remediation through design and development
-
-## Cross-Referencing
-
-- For visual design evaluation criteria, reference `ui-visual-design-system`
-- For accessibility-specific evaluation, reference `accessibility-inclusive-design`
-- For mobile-specific heuristic application, reference `mobile-ux-design`
-- For AI interface evaluation, reference `ai-spatial-voice-ux`
-
-## v3.0 Cross-References
-
-The v3.0 upgrade introduces skills that deepen and extend heuristic evaluation into scientific foundations, structured critique, and production implementation.
-
-### Cognitive Psychology Foundations — `cognitive-psychology-ux`
-
-Each heuristic maps to underlying cognitive science. The `cognitive-psychology-ux` skill provides the scientific research behind why these heuristics work:
-
-- **H6 Recognition Rather Than Recall** connects directly to the distinction between recognition memory and recall memory. The cognitive psychology skill covers working memory capacity (Miller's 7 plus/minus 2, Cowan's refined 4 plus/minus 1), encoding specificity, and context-dependent retrieval — explaining *why* recognition is cognitively cheaper than recall.
-- **H8 Aesthetic and Minimalist Design** maps to cognitive load theory (Sweller). The skill details intrinsic, extraneous, and germane cognitive load, providing the scientific basis for why every extraneous element degrades performance.
-- **H5 Error Prevention** relates to mental model theory (Johnson-Laird). The skill covers how users form mental models, the gulf of execution and evaluation (Norman), and how design can align system behavior with user expectations to prevent errors at the cognitive level.
-
-### Structured Design Reviews — `design-critique-case-studies`
-
-The `design-critique-case-studies` skill provides structured frameworks for applying heuristic evaluations in team settings — including critique session facilitation, severity calibration across evaluators, and case study examples of heuristic violations in real-world products with documented remediation outcomes.
-
-### Production Implementation — `component-patterns-code`
-
-The `component-patterns-code` skill contains production-ready React and SwiftUI component patterns that demonstrate heuristic compliance in code — including loading state patterns (H1), undo/redo implementations (H3), inline validation (H5), and command palette implementations (H6, H7). Use these as reference implementations when translating heuristic evaluation findings into development tickets.
-
-## Key Sources
-
-- Nielsen, J. (1994). "10 Usability Heuristics for User Interface Design" — updated 2024
-- Norman, D. (2013). "The Design of Everyday Things" — revised edition
-- NNG Group research articles and studies (2020-2025)
-- Rams, D. "Ten Principles for Good Design"
+Source: Jakob Nielsen, "10 Usability Heuristics for User Interface Design" (Nielsen Norman Group), and Nielsen's severity ratings for usability problems.
