@@ -157,10 +157,6 @@ The most skipped and most expensive step. Flow: agent reports → **orchestrator
 
 No worktree when the main checkout is free; remove one as soon as its branch is merged, in the same session. Before creating or removing one, read `__CONFIG_DIR__/docs/git-workflow.md`.
 
-## Security agent and code review: ask, don't assume
-
-`agent-security` and `/code-review medium` run **only after the user picks them** in the end-of-development question (Code Work Rules #1). Never run them silently, never skip the question.
-
 # Document Writing Style (MANDATORY for design briefs, tutorials, reports)
 
 - Natural human English, like explaining to a colleague.
