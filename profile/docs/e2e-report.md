@@ -45,7 +45,30 @@ The report is the final record of the feature: what leadership reads to decide o
 7. **Problems found:** console errors and failed requests captured during the run
 8. **Regression catalog:** every fixed bug mapped to a scenario (trigger, symptom, root cause, expected behavior, repro)
 
-**Verify the report before calling it done:** it opens with no console error, every video has a duration above zero and seeks from a chapter click, every screenshot loads. Videos are large: keep them out of git unless the project says otherwise (check `.gitignore`, ask before committing media).
+**Verify the report before calling it done:** it opens with no console error, every video has a duration above zero and seeks from a chapter click, every screenshot loads. Media never goes into git: see "Where the media lives" below.
+
+## Where the media lives: out of git, in object storage
+
+A report carries videos and dozens of screenshots. Committed, they bloat the repository forever and ride along to production with every merge.
+
+1. **Ignore before the first commit.** Add to the repo's `.gitignore`, and check with `git status` that nothing under `media/` is staged:
+   ```
+   docs/reports/**/media/
+   *.webm
+   *.mp4
+   ```
+   Media already tracked is not removed by `.gitignore`: untrack it with `git rm -r --cached <path>` in its own change.
+2. **What stays in git:** `index.html`, `report.json`, `results/*.json`, and the scenario scripts. They are small and are the record.
+3. **Store the media in object storage.** Use what the project already has: S3 or an S3-compatible bucket, or another platform that serves files by URL (the team's cloud storage, the tracker's attachments). The project's `AGENTS.md` names the bucket and prefix; if it names none, ask once and suggest writing the answer there.
+4. **Uploading is publishing: get the user's go-ahead** the first time, naming the destination. Never create a bucket, change its access policy, or make objects public on your own. Before uploading, look through the screenshots and videos for credentials, tokens, and personal data; test accounts use `@yopmail.com` for this reason.
+5. **Point the report at it.** Set `mediaBaseUrl` in `report.json` to the uploaded folder's URL and rebuild: every video and screenshot in `index.html` then loads from storage. Open the rebuilt report and confirm the videos play and the images load from the new URL.
+6. **Another team needs the report: zip it and send it by hand**, rather than giving them repository or bucket access:
+   ```bash
+   cd docs/reports && zip -r <FEATURE_FOLDER>-e2e-report.zip <FEATURE_FOLDER> -x '*/scripts/.raw-video/*'
+   ```
+   Build that copy without `mediaBaseUrl`, so it opens offline from the zip.
+
+No storage available and nobody to ask (an unattended run): keep the media local and ignored, say so in the report, and list the upload as a "Needs attention" item.
 
 ## Which browser tool for which job
 

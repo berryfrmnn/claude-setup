@@ -261,7 +261,7 @@ If the browser tools are unusable, the stop rule (Code Work Rules #4) applies: s
 - **Tracker tasks are named:** work from ClickUp, Jira, Flownest or another tracker lists each task (ID, title, link) and quotes each AC as written. An AC with no scenario is shown as a gap.
 - **One run gives video, a screenshot per step, and results**, using `__CONFIG_DIR__/e2e/recorder.mjs`; the report is built with `__CONFIG_DIR__/e2e/build-report.mjs` into `docs/reports/<FEATURE_FOLDER>/`.
 - **Failures stay in the report.** Never re-record until green and hide them.
-- **The report is the final record leadership reads.** Always in the header, under the subtitle: the branch names as coloured pills (feature, dev, staging). Always present: a "Needs attention" section for the tech lead, VP, CTO and stakeholders, and a database index section whenever a query was added or changed.
+- **The report is the final record leadership reads.** Always in the header, under the subtitle: the branch names as coloured pills (feature, dev, staging). Always present: a "Needs attention" section for the tech lead, VP, CTO and stakeholders, and a database index section whenever a query was added or changed. Its videos and screenshots never go into git: they are ignored, stored in the project's object storage (S3 or similar), and zipped by hand when another team needs them.
 - **After the run, ask once** whether to keep the scenario files as a rerunnable regression suite (recommended: yes). The buttons, selectors and scenarios are already known, so keeping them costs almost nothing.
 
 # Auto Mode

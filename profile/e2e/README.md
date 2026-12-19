@@ -80,6 +80,7 @@ await runScenario({
     { "id": "TASK-101", "title": "Invite member by email", "url": "https://tracker/TASK-101",
       "ac": ["AC1 text as written in the tracker", "AC2 text", "AC3 text"] }
   ],
+  "mediaBaseUrl": "https://<bucket-or-cdn>/e2e/<feature>/",
   "branches": [
     { "role": "feature", "name": "feat/wallet" },
     { "role": "dev", "name": "wallet-devv2" },
@@ -111,5 +112,5 @@ An AC that no step references shows up in the report as **NO SCENARIO**. That is
 - Read test accounts from a local file at run time. Never hardcode or print credentials.
 - Dummy users use `@yopmail.com`.
 - A failed step stays failed in the report. Fix the product, record again, and add the bug to `regressions`.
-- Videos are large. Keep `media/` out of git unless the project says otherwise.
+- `media/` never goes into git. Add `docs/reports/**/media/` to `.gitignore`, upload the folder to the project's object storage, set `mediaBaseUrl` in `report.json`, and rebuild. Leave `mediaBaseUrl` out to keep the report reading local files.
 - Smaller files: `ffmpeg -i in.webm -c:v libvpx-vp9 -crf 40 -b:v 0 -r 20 -an out.webm`.

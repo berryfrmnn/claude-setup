@@ -13,6 +13,8 @@ const scenarios = (existsSync(resultsDir) ? readdirSync(resultsDir) : []).filter
   .map((f) => JSON.parse(readFileSync(join(resultsDir, f), 'utf8')));
 if (!scenarios.length) { console.error(`No results in ${resultsDir}. Run the scenario files first.`); process.exit(1); }
 
+// Media stays out of git. When it is uploaded to object storage, report.json sets mediaBaseUrl and every media path points there.
+const mediaUrl = (path) => (meta.mediaBaseUrl ? `${meta.mediaBaseUrl.replace(/\/$/, '')}/${path.replace(/^media\//, '')}` : path);
 const e = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mmss = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const allSteps = scenarios.flatMap((s) => s.steps.map((st) => ({ ...st, scenario: s })));
@@ -84,14 +86,14 @@ const stepRow = (s, st) => `<tr>
   <td>${e(st.actual)}</td>
   <td>${badge(st.pass)}</td>
   <td>${e(st.verifiedBy)}</td>
-  <td>${st.screenshot ? `<img class="thumb" loading="lazy" src="${e(st.screenshot)}" alt="Step ${st.n}: ${e(st.title)}">` : '<span class="empty">none</span>'}</td>
+  <td>${st.screenshot ? `<img class="thumb" loading="lazy" src="${e(mediaUrl(st.screenshot))}" alt="Step ${st.n}: ${e(st.title)}">` : '<span class="empty">none</span>'}</td>
 </tr>`;
 
 const scenarioHtml = (s) => `<article class="card scenario" id="s-${e(s.id)}" data-type="${e(s.type)}" data-failed="${scenarioStatus(s) === false}">
   <header><h3>${e(s.id)} · ${e(s.title)}</h3><span class="b t-${e(s.type)}">${e(s.type.toUpperCase())}</span>${badge(scenarioStatus(s))}<span class="chip">${mmss(s.duration)}</span></header>
   ${s.fatal ? `<p><span class="b bad">SCENARIO ERROR</span> ${e(s.fatal)}</p>` : ''}
   <div class="player">
-    <video controls playsinline preload="metadata" aria-label="Video: ${e(s.title)}"><source src="${e(s.video)}" type="video/webm"></video>
+    <video controls playsinline preload="metadata" aria-label="Video: ${e(s.title)}"><source src="${e(mediaUrl(s.video))}" type="video/webm"></video>
     <ol class="chapters" aria-label="Video chapters">${s.steps.map((st) => `<li><button type="button" data-seek="${st.t}"><time>${mmss(st.t)}</time><span>${st.n}. ${e(st.title)}</span>${badge(st.pass)}</button></li>`).join('')}</ol>
   </div>
   <div class="tablewrap"><table><thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Result</th><th>Verified by</th><th>Screenshot</th></tr></thead>
