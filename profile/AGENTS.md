@@ -82,6 +82,15 @@ Both mistakes cost the same: delegating trivia is slow (agents start with zero c
 
 Nothing fits: do it yourself. Never force a mismatched agent.
 
+## Python work: read the Python skills first (MANDATORY)
+
+Most of this team's code is Python, so this applies to the main session as much as to `agent-python`:
+
+- **Before writing or reviewing any Python, read `python-patterns`**: idioms, type hints, error handling, dataclasses, context managers, anti-patterns, and the table of which syntax needs which Python version.
+- **Check the project's Python version first** (`python --version` inside its virtualenv, `.python-version`, `pyproject.toml`). An old runtime rules out newer syntax; the skill's version table says which.
+- **Code touching user input, auth, queries, uploads, or outbound calls: also read `security-best-practices`**, the file for the framework in use (Flask, FastAPI, or Django).
+- Substantial Python work goes to `agent-python`, and its brief names both skills. The project's own conventions still win over the skill.
+
 ## Skills map: every skill, and who reads it
 
 Each agent names its skills in its own file and reads them before writing. The main session reads the same skill when it does that kind of work itself. A brief to an agent names the skills to read.
@@ -90,7 +99,7 @@ Each agent names its skills in its own file and reads them before writing. The m
 |---|---|---|
 | `go-best-practices`, `golang-testing-strategies` | `agent-go` | Go types, interfaces, errors; table-driven tests, mocks, benchmarks |
 | `vercel-react-best-practices` | `agent-js`, `agent-ui-ux`, `agent-design-ui-review` | React and Next.js rendering, re-render, bundle rules |
-| `python-patterns` | `agent-python` | Pythonic idioms, typing, structure |
+| `python-patterns` | `agent-python`, main session | Pythonic idioms, typing, structure, version compatibility. Mandatory before any Python |
 | `flutter-apply-architecture-best-practices`, `flutter-setup-declarative-routing`, `flutter-setup-localization`, `flutter-use-http-package`, `flutter-implement-json-serialization` | `agent-flutter` | Flutter app structure, routing, l10n, HTTP, JSON |
 | `flutter-build-responsive-layout`, `flutter-add-widget-preview` | `agent-flutter`, `agent-ui-ux` | Flutter adaptive layout, widget previews |
 | `flutter-fix-layout-issues` | `agent-flutter`, `agent-ui-ux`, `agent-design-ui-review` | Flutter overflow and constraint errors |
