@@ -22,6 +22,7 @@ A long rules file makes the agent lose the thread. This applies to this file and
 | `__CONFIG_DIR__/docs/e2e-report.md` | Planning or running E2E, a smoke test, or its report |
 | `__CONFIG_DIR__/docs/ui-controls.md` | Building or reviewing a dropdown, select, menu, popover, or any trigger with a chevron |
 | `__CONFIG_DIR__/docs/verification.md` | Verifying work, reporting a result, running in auto mode |
+| `__CONFIG_DIR__/docs/git-workflow.md` | Creating or removing a worktree, or a push was blocked by the guard hook |
 | `__CONFIG_DIR__/docs/github-accounts.md` | Pushing or opening a PR on a machine with several GitHub accounts |
 | `__CONFIG_DIR__/docs/security-audit.md` | The user picked the security audit |
 
@@ -154,12 +155,7 @@ The most skipped and most expensive step. Flow: agent reports → **orchestrator
 
 ## Worktrees: only for parallel work, removed right after merge
 
-Each worktree is a full checkout plus its own build output and caches (several GB each). Forgotten worktrees filled the disk until builds failed with "No space left on device" (2026-10-30: 14 stale worktrees, about 8 GB).
-
-- **No worktree when the main checkout is free.** Sequential work, or an agent working alone, runs in the main checkout on a branch. A worktree is only for two or more parties changing files in the same repo at the same time.
-- **Remove it as soon as its branch is merged**, in the same session: `git worktree remove <path>` (keeps the branch), then `git worktree prune`. Never leave one "for later".
-- Before removing: `git -C <path> status --porcelain` must be empty; uncommitted work goes to the user first.
-- At the start and end of a session, `git worktree list` in the repo you touched; anything merged or abandoned goes.
+No worktree when the main checkout is free; remove one as soon as its branch is merged, in the same session. Before creating or removing one, read `__CONFIG_DIR__/docs/git-workflow.md`.
 
 ## Security agent and code review: ask, don't assume
 
@@ -320,7 +316,7 @@ Guessing feels fast and never is: a wrong guess spawns fix-guesses. One check co
 - English code, comments, git history (Code Work Rules #6)
 - Build, type check, lint, and existing tests passing
 - DevTools smoke test for anything user-visible
-- GitHub account and protected branch rules
+- GitHub account and protected branch rules, and no commit, push, or PR that the user did not ask for in this session (Code Work Rules #2)
 - New migrations with up and down, the down actually tried
 - Permissions decided for new endpoints
 - New env keys added to the example env file
@@ -361,15 +357,22 @@ Still applies without the agent:
 
 **When the security audit is picked, read `__CONFIG_DIR__/docs/security-audit.md`** for what the audit brief must name and how findings are tracked.
 
-## 2. No pushing or force pushing to protected branches
+## 2. Git: nothing leaves your hands without being told, and never to a protected branch
+
+### Commit, push, PR: only when told in this session
+
+- **Never run `git commit`, `git push`, or open, merge, or tag a PR unless the user told you to in the current session.** Finished work is not an instruction. Neither is auto mode, `/goal`, a plan step that says "commit", what you did in an earlier session, or a memory note saying "always commit" or "always push". Memory may tell you the preferred format; it never carries the permission. **Every new session starts with no permission.**
+- **When the work is finished** (a task, a `/goal`, an auto mode run): leave the changes uncommitted and ask once with the question tool, naming the branch and what changed. Options, in the user's language: **Commit only (Recommended)** · Commit and push · Commit, push, and open a PR · Nothing, leave the changes as they are.
+- The answer covers that change set only. More work later in the session: ask again, unless the user said something like "commit and push everything for the rest of this session".
+- Ask it after the code review and security question (rule 1), so nothing is committed before review.
+- Nobody there to answer (unattended run): commit nothing, and say in the report that the changes are uncommitted and on which branch.
+
+### Protected branches
+
 
 Protected: **main, master, develop, dev, staging, production**, plus any branch playing that role under another name (`trunk`, `release`, `development`...). Forbidden: pushing directly to them, force pushing to them, force pushing to anyone else's branch. Check `git branch --show-current` before any push. Never `git push --force` / `-f`; if history rewriting is truly needed, ask explicit permission and explain the risk.
 
-### A local hook backs this up
-
-`hooks/guard-git-push.sh` runs before every Bash command and rejects force pushes, pushes to protected branches, and deleting a protected branch on the remote. It only protects this machine: a collaborator without the hook can still force push. Server-side branch protection is the real layer; on a private repo it needs a paid GitHub plan, so do not assume it exists; check before relying on it.
-
-If the hook blocks a push you truly need, do not work around it: tell the user what was blocked and why, and let them run it.
+A local hook (`hooks/guard-git-push.sh`) rejects force pushes and pushes to protected branches on this machine only; server-side protection is the real layer. Blocked: do not work around it, tell the user. Detail: `__CONFIG_DIR__/docs/git-workflow.md`.
 
 ### One branch per feature, from first commit to production release
 
