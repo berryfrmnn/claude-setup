@@ -1,5 +1,6 @@
 {
   "model": "opus",
+  "autoCompactWindow": 500000,
   "statusLine": {
     "type": "command",
     "command": "bash __CONFIG_DIR__/statusline-command.sh",

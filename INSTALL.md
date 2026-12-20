@@ -52,8 +52,9 @@ Things only the user can do (logging in to `gh`, authenticating MCP servers, tur
 1. **No user file is lost.** Before changing or replacing a file the user owns, back it up next to it with the suffix `.bak-<YYYYMMDD>`. No `rm` on user files.
 2. **`*.shared` files are made by the installer, they are not the user's.** Once their content is merged, delete them yourself without asking. `.bak-*` backups stay.
 3. **Do not copy credentials.** This package holds no tokens. Never fill in a login on the user's behalf.
-4. **Do not change `remoteControlAtStartup`** to `true`.
-5. **Report things as they are.** A step that failed or was skipped is named, with the reason.
+4. **Auto-compact at 500k tokens:** the merged `settings.json` has `"autoCompactWindow": 500000`, unless the user already set their own value.
+5. **Remote Control (`/rc`) is off at startup.** The merged `settings.json` always has `"remoteControlAtStartup": false`, even if the user's old file said `true`: a session reachable from other devices is opt-in. The user turns it on per session with `/rc`, or for good with `/config`.
+6. **Report things as they are.** A step that failed or was skipped is named, with the reason.
 
 ## Step 1: inspect the machine (no questions)
 
@@ -79,8 +80,9 @@ Build the questions from this table. Ask **only the rows whose condition is met*
 | 2 | The user already has `CLAUDE.md` or `AGENTS.md` | **Merge and create `AGENTS.md` (Recommended)**: the package rules and your old rules are combined in `AGENTS.md`; `CLAUDE.md` becomes a pointer | Keep only the old rules (the package rules are not active; the brief and E2E standards do not apply) |
 | 3 | The user's `settings.json` already has `statusLine` or `hooks` | **Replace with the package version (Recommended)**: the package statusline is used, the package hooks are added, your old hooks keep running | Keep the old statusline and hooks |
 | 4 | An agent or skill conflicts by name | **Rename yours, install the package version (Recommended)**: yours becomes `<name>-old`, the package version takes the original name | Keep yours; the package version is not installed |
+| 5 | `~/.codex` exists (Codex is installed) | **Give Codex the same rules (Recommended)**: `~/.codex/AGENTS.md` gets a copy of the package `AGENTS.md`; the lines already in it are kept at the end. Asked again on every update, since a copy does not follow changes | Leave Codex as it is |
 
-Name the file or agent in the question itself, so it can be answered without reading earlier chat. If the user picks a new profile in question 1, ask for its name as a follow-up, then do the section "Separate profile" at the end of this document.
+The question tool holds four questions: if all five apply, ask question 5 in a second call right after. Name the file or agent in the question itself, so it can be answered without reading earlier chat. If the user picks a new profile in question 1, ask for its name as a follow-up, then do the section "Separate profile" at the end of this document.
 
 **Never asked:** agents, skills, templates, and the E2E recorder that do not conflict are installed directly. Plugins are installed directly by the installer. The `chrome-devtools` and `playwright` MCP servers are required and installed directly.
 
@@ -105,6 +107,15 @@ Do this without asking again. Back up every user file you are about to change fi
 | `docs/`, `templates/`, `e2e/` | Nothing to merge: the installer already replaced them with the package version and kept the old file as `.bak-<date>`. These belong to the package, so an update must reach users who installed earlier. Tell the user that briefs and E2E reports now follow the new templates. |
 | Conflicting `agents/`, `skills/` | Answer "Rename": rename the user's file or folder to `<name>-old` and change the `name:` field in its frontmatter too, then move the `.shared` version to the original name. Answer "Keep": just delete its `.shared`. |
 | `statusline-command.sh`, `hooks/*.sh` | Follow the answer to question 3. |
+
+**Codex (question 5 answered "Give Codex the same rules"):** Codex reads `~/.codex/AGENTS.md` and does not follow `@` imports, so it gets a copy. Back up the old file, then write the installed `AGENTS.md` followed by the lines the old file held that are not already in it:
+
+```bash
+C=~/.codex; [ -f $C/AGENTS.md ] && cp -p $C/AGENTS.md $C/AGENTS.md.bak-$(date +%Y%m%d)
+{ cat ~/.claude/AGENTS.md; [ -f $C/AGENTS.md.bak-$(date +%Y%m%d) ] && grep -vxF -f ~/.claude/AGENTS.md $C/AGENTS.md.bak-$(date +%Y%m%d); } > $C/AGENTS.md.new && mv $C/AGENTS.md.new $C/AGENTS.md
+```
+
+For a separate profile, read its `AGENTS.md` instead of `~/.claude/AGENTS.md`. Tell the user the copy must be refreshed after each update (the next install asks).
 
 When everything is merged, **delete every `*.shared` file** and make sure none is left:
 
