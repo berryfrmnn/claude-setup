@@ -9,6 +9,7 @@
 #
 # Usage:
 #   ioc-scan.sh <repo-dir> <ref-or-sha> [<ref-or-sha> ...] [--worktree]
+#   ioc-scan.sh <repo-dir> --staged     only the files staged for the next commit (fast, for pre-commit)
 #
 # Exit code: 0 = every target clean, 1 = at least one HIT, 2 = a target could not be read
 # (2 wins over 1). Anything non-zero means "not proven clean".
@@ -118,7 +119,9 @@ PY
   done < <(grep -iE '(^|/)\.(npmrc|yarnrc|yarnrc\.yml)$' <<<"$files" | grep -viE "$NM_RE")
 
   # Backdoors that fetch their next command from a blockchain, in any source file.
-  if [ -n "$target" ]; then
+  if [ "$target" = "--cached" ]; then
+    s=$(printf '%s\n' "$files" | sed 's/^/:(literal)/' | tr '\n' '\0' | xargs -0 git -C "$repo" -c core.quotePath=false grep --cached -l -I -i -E "$C2_PATTERN" -- 2>/dev/null | head -10)
+  elif [ -n "$target" ]; then
     s=$(g grep -l -I -i -E "$C2_PATTERN" "$target" -- ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/vendor/**' 2>/dev/null | sed "s#^$target:##" | head -10)
   else
     s=$(g grep -l -I -i -E "$C2_PATTERN" --untracked -- ':(exclude,glob)**/node_modules/**' ':(exclude,glob)**/vendor/**' 2>/dev/null | head -10)
@@ -135,11 +138,22 @@ PY
 }
 
 read_blob() { g cat-file blob "$_sha:$1"; }
+read_index() { g cat-file blob ":$1"; }
 
 # Refuses symlinks, devices and fifos: `cat` on /dev/stdin or /dev/zero hangs or eats input.
 read_file() { local p="$repo/$1"; [ -f "$p" ] && [ ! -L "$p" ] && cat -- "$p" </dev/null; }
 
 for ref in "$@"; do
+  if [ "$ref" = "--staged" ]; then
+    if ! changed=$(g diff --cached --name-only --diff-filter=ACMRT); then echo "UNREAD staged files in $repo"; bump 2; continue; fi
+    if [ -z "$changed" ]; then printf 'CLEAN  staged files in %s (none)\n' "$repo" | clean_text; continue; fi
+    staged=$(printf '%s\n' "$changed" | sed 's/^/:(literal)/' | tr '\n' '\0' | xargs -0 git -C "$repo" -c core.quotePath=false ls-files -s --)
+    files=$(cut -f2- <<<"$staged")
+    links=$(awk -F'\t' '$1 ~ /^120000 /{print $2}' <<<"$staged")
+    if [ -z "$files" ]; then printf 'CLEAN  staged files in %s (none)\n' "$repo" | clean_text; continue; fi
+    scan "staged files in $repo" "$files" "$links" read_index "--cached"
+    continue
+  fi
   if [ "$ref" = "--worktree" ]; then
     if ! tracked=$(g ls-files -s); then echo "UNREAD worktree $repo"; bump 2; continue; fi
     untracked=$(g ls-files --others --exclude-standard) || { echo "UNREAD worktree $repo"; bump 2; continue; }

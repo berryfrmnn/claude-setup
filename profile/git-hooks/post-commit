@@ -29,6 +29,17 @@ if [ "$hook" = "pre-push" ]; then
   fi
 fi
 
+if [ "$hook" = "pre-commit" ]; then
+  repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  out=$(bash "$here/../hooks/ioc-scan.sh" "$repo" --staged 2>&1); rc=$?
+  if [ $rc -ne 0 ]; then
+    printf '%s\n' "$out" >&2
+    echo "" >&2
+    echo "Commit blocked: the staged files carry malware signs (exit $rc). Unstage them and report it to the team." >&2
+    exit 1
+  fi
+fi
+
 if [ -x "$own" ]; then
   if [ -n "$input" ]; then printf '%s\n' "$input" | "$own" "$@"; else "$own" "$@"; fi
   exit $?
