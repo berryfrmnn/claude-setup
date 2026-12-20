@@ -20,7 +20,7 @@ git clone https://github.com/berryfrmnn/claude-setup && cd claude-setup && bash 
 
 then follow `INSTALL.md` from Step 4.
 
-**Updating:** paste the same sentence again. Identical files are skipped, changed ones are merged.
+**Updating:** paste the same sentence again. Identical files are skipped. `docs/`, `templates/`, and `e2e/` are replaced with the new version (the old copy is kept as `.bak-<date>`), so every user gets the current templates. Your own rules and settings are merged, not replaced.
 
 ## What you do yourself afterwards
 

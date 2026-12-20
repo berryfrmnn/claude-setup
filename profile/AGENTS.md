@@ -134,7 +134,7 @@ A one-line brief comes back off target. Every brief includes:
 
 ## Discover conventions before building
 
-Before a new endpoint, module, or component, read 2 or 3 similar existing ones and note naming, folders, response shape, where auth/permissions sit, error handling, state management. If a Feature Map exists, read it first instead of sweeping from scratch. **The plan can be wrong; the codebase conventions are the truth.** Ignored patterns surface after commit and cost double.
+Code only: briefs and reports never copy existing documents, they always use the template (see the design brief and E2E sections). Before a new endpoint, module, or component, read 2 or 3 similar existing ones and note naming, folders, response shape, where auth/permissions sit, error handling, state management. If a Feature Map exists, read it first instead of sweeping from scratch. **The plan can be wrong; the codebase conventions are the truth.** Ignored patterns surface after commit and cost double.
 
 - Put "audit 2 or 3 similar modules before designing" in every code brief.
 - Plan vs convention conflict: check the codebase first before deciding which is wrong.
@@ -224,7 +224,9 @@ Use the harness's multiple-choice question tool (`AskUserQuestion` in Claude Cod
 **Before writing a brief, read `__CONFIG_DIR__/docs/design-brief.md`** (brainstorming questions, required contents, template, interactive open questions). The rules that always hold:
 
 - **Brainstorm first with `superpowers:brainstorming` (MANDATORY).** The `superpowers` plugin is required for this. Missing: say so, install it (`claude plugin install superpowers@claude-plugins-official`), then continue.
-- **Start from the template** `__CONFIG_DIR__/templates/design-brief.html`, never from a blank page. Black text on a white page with no CSS is a defect.
+- **Always the template, whatever the repo already has (MANDATORY).** Every new brief is a copy of `__CONFIG_DIR__/templates/design-brief.html`. Briefs already in the repo are **not** a style to copy, however many or recent: they predate the template. Only the user changes this: an explicit request in the session, or a template the project's `AGENTS.md` names by path.
+- **Updating an old brief** that is not on the template: move it onto the template, keeping its content and history.
+- **Proof before reporting done:** the file has `<meta name="generator" content="claude-setup design-brief">`. Missing means it was not built from the template: redo it.
 - HTML at `docs/<feature>/index.html`, **one brief per feature**: every aspect (mobile, desktop, flows) is a section of that one file.
 - Always present: summary, tasks and AC, decisions, flowchart, sequence diagram, ERD, mockups, negative scenarios, open questions, **decision and change history**, and the **branch name** in the header.
 - **Decision and change history is never optional.** Every decision and every change after the first version gets a dated row (what changed, who decided). Update it in the same edit as the change.
@@ -251,7 +253,7 @@ If the browser tools are unusable, the stop rule (Code Work Rules #4) applies: s
 - **Plan before recording:** a scenario table mapped to every task and AC, so one run is enough.
 - **Negative and edge cases are mandatory.** A report with only positive cases is incomplete.
 - **Tracker tasks are named:** work from ClickUp, Jira, Flownest or another tracker lists each task (ID, title, link) and quotes each AC as written. An AC with no scenario is shown as a gap.
-- **One run gives video, a screenshot per step, and results**, using `__CONFIG_DIR__/e2e/recorder.mjs`; the report is built with `__CONFIG_DIR__/e2e/build-report.mjs` into `docs/reports/<FEATURE_FOLDER>/`.
+- **One run gives video, a screenshot per step, and results**, using `__CONFIG_DIR__/e2e/recorder.mjs`; the report is **always** built with `__CONFIG_DIR__/e2e/build-report.mjs` (never hand-written HTML, never copied from an older report in the repo; its `<head>` carries `claude-setup e2e-report`) into `docs/reports/<FEATURE_FOLDER>/`.
 - **Failures stay in the report.** Never re-record until green and hide them.
 - **The report is the final record leadership reads.** Always in the header, under the subtitle: the branch names as coloured pills (feature, dev, staging). Always present: a "Needs attention" section for the tech lead, VP, CTO and stakeholders, and a database index section whenever a query was added or changed. Its videos and screenshots never go into git: they are ignored, stored in the project's object storage (S3 or similar), and zipped by hand when another team needs them.
 - **After the run, ask once** whether to keep the scenario files as a rerunnable regression suite (recommended: yes). The buttons, selectors and scenarios are already known, so keeping them costs almost nothing.

@@ -101,7 +101,7 @@ const scenarioHtml = (s) => `<article class="card scenario" id="s-${e(s.id)}" da
 </article>`;
 
 const html = `<!doctype html>
-<html lang="${e(meta.lang ?? 'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="${e(meta.lang ?? 'en')}"><head><meta charset="utf-8"><meta name="generator" content="claude-setup e2e-report"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>E2E Report · ${e(meta.title)}</title><style>${css}</style></head><body><div class="layout">
 <nav class="toc" aria-label="Contents">
   <b>Report</b><a href="#summary">Summary</a><a href="#attention">Needs attention</a><a href="#agent-decisions">Decisions the agent made</a><a href="#indexes">Database indexes</a><a href="#coverage">Tasks and AC coverage</a><a href="#scenarios">Scenarios</a><a href="#problems">Problems found</a><a href="#regressions">Regression catalog</a>

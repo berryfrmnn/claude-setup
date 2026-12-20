@@ -49,12 +49,15 @@ esac
 
 INSTALLED=()
 CONFLICTS=()
+REPLACED=()
+STAMP="$(date +%Y%m%d)"
 
 mkdir -p "$TARGET"
 
-# place <source-file> <target-file> [rewrite]
+# place <source-file> <target-file> [rewrite] [owned]
+# owned: docs, templates, e2e belong to the package, so a changed copy is backed up and replaced, never merged.
 place() {
-  local src="$1" dst="$2" rewrite="${3:-no}" tmp
+  local src="$1" dst="$2" rewrite="${3:-no}" owned="${4:-no}" tmp
   mkdir -p "$(dirname "$dst")"
 
   tmp="$(mktemp)"
@@ -69,8 +72,14 @@ place() {
       rm -f "$tmp"
       return 0                      # identical, nothing to do
     fi
-    cat "$tmp" > "$dst.shared"
-    CONFLICTS+=("$dst")
+    if [ "$owned" = "owned" ]; then
+      cp -p "$dst" "$dst.bak-$STAMP"
+      cat "$tmp" > "$dst"
+      REPLACED+=("$dst")
+    else
+      cat "$tmp" > "$dst.shared"
+      CONFLICTS+=("$dst")
+    fi
   else
     cat "$tmp" > "$dst"
     INSTALLED+=("$dst")
@@ -106,19 +115,19 @@ done < <(find "$SRC/skills" -type f)
 
 # docs: rule detail that AGENTS.md points to.
 while IFS= read -r f; do
-  place "$f" "$TARGET/docs/${f#"$SRC/docs/"}" rewrite
+  place "$f" "$TARGET/docs/${f#"$SRC/docs/"}" rewrite owned
 done < <(find "$SRC/docs" -type f)
 
 # templates hold video and images, so they are copied as is.
 while IFS= read -r f; do
-  place "$f" "$TARGET/templates/${f#"$SRC/templates/"}"
+  place "$f" "$TARGET/templates/${f#"$SRC/templates/"}" no owned
 done < <(find "$SRC/templates" -type f)
 
 # e2e: only the .md files carry path tokens.
 while IFS= read -r f; do
   case "$f" in
-    *.md) place "$f" "$TARGET/e2e/${f#"$SRC/e2e/"}" rewrite ;;
-    *)    place "$f" "$TARGET/e2e/${f#"$SRC/e2e/"}" ;;
+    *.md) place "$f" "$TARGET/e2e/${f#"$SRC/e2e/"}" rewrite owned ;;
+    *)    place "$f" "$TARGET/e2e/${f#"$SRC/e2e/"}" no owned ;;
   esac
 done < <(find "$SRC/e2e" -type f -not -path '*/node_modules/*')
 
@@ -132,6 +141,10 @@ chmod +x "$TARGET"/hooks/*.sh.shared 2>/dev/null || true
 
 echo "Installed: ${#INSTALLED[@]} new files."
 echo
+if [ ${#REPLACED[@]} -gt 0 ]; then
+  echo "Updated to the package version (${#REPLACED[@]} files in docs/, templates/, e2e/; the old copy is <file>.bak-$STAMP)."
+  echo
+fi
 echo "Need a manual merge (${#CONFLICTS[@]} files, the new version is in *.shared):"
 if [ "${#CONFLICTS[@]}" -eq 0 ]; then
   echo "  (no conflicts)"
