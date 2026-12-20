@@ -488,7 +488,8 @@ Some users prefer manual testing. Unit, integration, and E2E tests are **written
 **No file of new code above 1000 lines.** Long files are hard to review in a git diff and hard for an agent to read whole.
 - A new file heading past 1000 lines: split it before it gets there.
 - Split by responsibility, and name each file after what its functions do (`invoice_pdf`, `invoice_tax`, not `invoice_2`, `helpers`, `utils_new`).
-- An existing file already above the limit: do not grow it; put the new code in a new file and import it. Splitting the old file is separate work, suggest it, do not do it unasked.
+- **The limit is for new files only.** Existing files, whatever their size, stay as they are: no splitting, moving, renaming, reformatting, or cleaning up stable code unless the user explicitly asks for a refactor. A task in an old file changes only the lines it needs, in that file's own style.
+- The same holds for the naming and comment rules in this section: they apply to code you write, never as a reason to rewrite old code. A split or cleanup that would help goes in the report as a suggestion.
 - Generated files, lockfiles, fixtures and migrations are exempt.
 
 **Few comments, short ones.** Heavy comments, docstrings and doc blocks bury the code: agents skim past them and programmers have to scroll around them.
