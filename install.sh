@@ -123,6 +123,12 @@ while IFS= read -r f; do
   place "$f" "$TARGET/templates/${f#"$SRC/templates/"}" no owned
 done < <(find "$SRC/templates" -type f)
 
+# git-hooks: global hooks that scan for malware before every push and chain to each repo's own hooks.
+while IFS= read -r f; do
+  place "$f" "$TARGET/git-hooks/${f#"$SRC/git-hooks/"}" no owned
+done < <(find "$SRC/git-hooks" -type f)
+chmod +x "$TARGET"/git-hooks/* "$TARGET"/hooks/*.sh 2>/dev/null || true
+
 # e2e: only the .md files carry path tokens.
 while IFS= read -r f; do
   case "$f" in
@@ -215,6 +221,17 @@ elif git clone --quiet --depth 1 https://github.com/sergiobanhos/generate-icons 
   echo "Skill generate-icons: installed in $TARGET/skills/generate-icons."
 else
   echo "Skill generate-icons: FAILED to clone. Run it yourself: git clone https://github.com/sergiobanhos/generate-icons $TARGET/skills/generate-icons"
+fi
+echo
+
+# Every git push on this machine is scanned first, by people and agents alike.
+current_hooks=$(git config --global --get core.hooksPath 2>/dev/null || true)
+if [ -z "$current_hooks" ]; then
+  git config --global core.hooksPath "$WRITE_DIR/git-hooks" && echo "Git hooks: core.hooksPath set to $WRITE_DIR/git-hooks (malware scan before every push)."
+elif [ "$current_hooks" = "$WRITE_DIR/git-hooks" ]; then
+  echo "Git hooks: already active."
+else
+  echo "Git hooks: NOT set. core.hooksPath already points to $current_hooks; INSTALL.md question 6 decides."
 fi
 echo
 

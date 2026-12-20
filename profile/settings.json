@@ -66,6 +66,11 @@
           },
           {
             "type": "command",
+            "command": "bash __CONFIG_DIR__/hooks/guard-ioc-push.sh",
+            "timeout": 180
+          },
+          {
+            "type": "command",
             "command": "rtk hook claude"
           }
         ]

@@ -364,6 +364,7 @@ Still applies without the agent:
 - The answer covers that change set only. More work later in the session: ask again, unless the user said to commit automatically for the rest of the session.
 - **The user agrees to automatic commits: save that to memory**, with its scope (commit only or also push, which repo). In a later session that memory makes their choice the recommended option in the first end-of-work question; it takes effect for the session only after they confirm it there.
 - Ask it after the code review and security question (rule 1), so nothing is committed before review.
+- **Every push is scanned for malware first.** A global git `pre-push` hook (`core.hooksPath` → `__CONFIG_DIR__/git-hooks`) and a Claude Code hook scan the pushed commit with `__CONFIG_DIR__/hooks/ioc-scan.sh` and block it on a hit. Never bypass them (`--no-verify`, unsetting `core.hooksPath`); a hit means stop, do not run npm or open the folder in an editor, and report it. Before pulling or checking out a branch you did not write, run the same scan on it. Detail: `__CONFIG_DIR__/docs/git-workflow.md`.
 - Nobody there to answer (unattended run): commit nothing, and say in the report that the changes are uncommitted and on which branch.
 
 ### Protected branches

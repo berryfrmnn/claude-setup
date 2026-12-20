@@ -43,7 +43,8 @@ Claude lists these again at the end of the install.
 | `e2e/` | The E2E recorder (`recorder.mjs`) and the report builder (`build-report.mjs`). One run produces video, screenshots, and a result per step. See `e2e/README.md` |
 | `agents/` | 9 specialist agents: Go, JS, Python, Flutter, UI/UX, design UI review, QA, security, technical writer |
 | `skills/` | 29 skills (React, Go, Python, Flutter, Playwright, test cases, security), plus `generate-icons` cloned from its own repository |
-| `settings.json` | Model, statusline, git guard hook, rtk hook, 7 plugins, auto-compact at 500k tokens (a lower value you already have is kept), no Remote Control at startup (`/rc` still works by hand) |
+| `git-hooks/`, `hooks/ioc-scan.sh` | Malware scan before every `git push` on the machine (people and agents), set as the global `core.hooksPath`; each repo's own hooks still run |
+| `settings.json` | Model, statusline, git guard hook, malware scan hook for agent pushes, rtk hook, 7 plugins, auto-compact at 500k tokens (a lower value you already have is kept), no Remote Control at startup (`/rc` still works by hand) |
 | `hooks/guard-git-push.sh` | Rejects force pushes and direct pushes to protected branches |
 | `mcp-servers.example.json` | `chrome-devtools` and `playwright` (required), `clickup` (recommended), two optional ones |
 

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Global git hook (core.hooksPath). Runs the malware scan before a push, then hands every hook
+# to the repository's own .git/hooks, which git skips while a global hooksPath is set.
+set -u
+hook=$(basename "$0")
+here=$(cd "$(dirname "$0")" && pwd)
+common=$(git rev-parse --git-common-dir 2>/dev/null) || exit 0
+own="$common/hooks/$hook"
+
+input=""
+if [ "$hook" = "pre-push" ] || [ "$hook" = "pre-receive" ] || [ "$hook" = "post-rewrite" ] || [ "$hook" = "reference-transaction" ]; then
+  input=$(cat)
+fi
+
+if [ "$hook" = "pre-push" ]; then
+  repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  zero=0000000000000000000000000000000000000000
+  shas=$(printf '%s\n' "$input" | awk -v z="$zero" 'NF>=4 && $2 != z && $2 !~ /^0+$/ {print $2}' | sort -u)
+  if [ -n "$shas" ]; then
+    # shellcheck disable=SC2086
+    out=$(bash "$here/../hooks/ioc-scan.sh" "$repo" $shas 2>&1); rc=$?
+    if [ $rc -ne 0 ]; then
+      printf '%s\n' "$out" >&2
+      echo "" >&2
+      echo "Push blocked: the commits being pushed carry malware signs (exit $rc)." >&2
+      echo "Do not run npm, open the folder in an editor, or push this. Report it to the team." >&2
+      exit 1
+    fi
+  fi
+fi
+
+if [ -x "$own" ]; then
+  if [ -n "$input" ]; then printf '%s\n' "$input" | "$own" "$@"; else "$own" "$@"; fi
+  exit $?
+fi
+exit 0
