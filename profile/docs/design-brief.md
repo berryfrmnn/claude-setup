@@ -42,7 +42,7 @@ Add when relevant (the template has an example of each, sections A to D):
 - **Permission matrix:** role by action, when roles differ; enforced on the server
 - **Rollout and rollback:** migration, feature flag, existing data, how to undo
 
-Technical: single self-contained `index.html`, Mermaid via CDN (`mermaid@11`), inline CSS, no build step. **Verify it renders** (no Mermaid parse errors; avoid raw `&` and `>` in node labels). Language: the project's rule; with none, the language the user writes in. Technical terms stay in English.
+Technical: single self-contained `index.html`, Mermaid via CDN (`mermaid@11`), inline CSS, no build step. **Verify it renders** (no Mermaid parse errors; avoid raw `&` and `>` in node labels). Language: the project's rule; with none, the language the user prompts in. Translate the template's headings and labels too and set `<html lang>` (`id`, `en`); technical terms stay in English.
 
 ### Template (start here, never from a blank page)
 

@@ -73,6 +73,7 @@ await runScenario({
 ```json
 {
   "title": "Team invite",
+  "lang": "en",
   "summary": "One sentence on what was verified.",
   "environment": "staging", "date": "2026-01-15", "build": "commit abc1234", "tester": "agent",
   "evidence": "invitation id 8f2c...",

@@ -67,7 +67,7 @@ Use the formal register, consistent with UI copy. Customers read this.
 
 ### Default language
 - Follow the product's language. If the project ships to an Indonesian audience, UI and user-facing docs are in Indonesian
-- Internal technical docs for developers: English is fine
+- Design briefs, reports and tutorials: the language the user prompts in; technical terms stay English
 - No emoji unless the user explicitly asks
 
 ---

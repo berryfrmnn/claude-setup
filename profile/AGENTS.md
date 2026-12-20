@@ -125,7 +125,7 @@ Each agent names its skills in its own file and reads them before writing. The m
 
 A one-line brief comes back off target. Every brief includes:
 
-1. What is asked and what "done" looks like
+1. What is asked and what "done" looks like, and the language of any document it writes (the user's prompt language)
 2. Relevant files/areas and constraints
 3. **Skills to read first**, named explicitly
 4. **Feature Map to read** (`docs/maps/<feature>.md`, give the path). No map and substantial work: tell the agent to trace and write it first
@@ -159,7 +159,7 @@ No worktree when the main checkout is free; remove one as soon as its branch is 
 
 # Document Writing Style (MANDATORY for design briefs, tutorials, reports)
 
-- Natural human English, like explaining to a colleague.
+- **The language the user prompts in** (Indonesian prompts: Indonesian brief and report; English prompts: English), natural, like explaining to a colleague. Technical terms stay in English (edge case, negative scenario, branch, commit, peak time, endpoint, deploy, rollback, state); code, git history and Feature Maps stay English.
 - **No em dash character at all.** Use a comma, period, colon, or parentheses.
 - Written for PMs and stakeholders: open each section in plain language (problem, business impact, decision); technical evidence (files, lines, functions) comes after, never first.
 - **Test:** a non-technical PM reading one section gets the point and decision without asking an engineer.

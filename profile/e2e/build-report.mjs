@@ -8,6 +8,9 @@ const out = resolve(process.argv[2] ?? '.');
 const metaFile = join(out, 'report.json');
 if (!existsSync(metaFile)) { console.error(`Missing ${metaFile}. See README.md for its shape.`); process.exit(1); }
 const meta = JSON.parse(readFileSync(metaFile, 'utf8'));
+// Labels in Indonesian when report.json sets lang "id"; technical terms and status badges stay English.
+const ID = {"Report": "Laporan","Summary": "Ringkasan","Needs attention": "Perlu perhatian","Decisions the agent made": "Keputusan yang diambil agent","Database indexes": "Index database","Tasks and AC coverage": "Cakupan task dan AC","Scenarios": "Skenario","Problems found": "Masalah yang ditemukan","Regression catalog": "Katalog regresi","Needs attention (tech lead, VP, CTO, stakeholders)": "Perlu perhatian (tech lead, VP, CTO, stakeholder)","Step": "Langkah","Expected": "Hasil yang diharapkan","Actual": "Hasil sebenarnya","Result": "Hasil","Verified by": "Diverifikasi lewat","Screenshot": "Screenshot","For": "Untuk","Level": "Level","What": "Apa","Why it matters": "Kenapa penting","Action needed": "Tindakan yang dibutuhkan","Decision": "Keputusan","Why": "Alasan","Alternative rejected": "Alternatif yang ditolak","Impact": "Dampak","How to reverse": "Cara membatalkan","Your action": "Tindakanmu","Table or collection": "Tabel atau collection","Index": "Index","Query it serves": "Query yang dilayani","Local / dev": "Local / dev","Staging": "Staging","Production": "Production","Created by": "Dibuat oleh","Task": "Task","AC": "AC","Acceptance criterion (as written)": "Acceptance criterion (sesuai tulisan)","Proven by": "Dibuktikan oleh","Case types": "Jenis case","Status": "Status","Scenario": "Skenario","Kind": "Jenis","Detail": "Detail","Bug": "Bug","Trigger": "Pemicu","Symptom": "Gejala","Root cause": "Akar masalah","Expected behavior": "Perilaku yang benar","steps passed": "langkah lolos","steps failed": "langkah gagal","steps skipped": "langkah dilewati","console / request problems": "masalah console / request","acceptance criteria proven": "acceptance criteria terbukti","Nothing needs a decision or follow-up from leadership.": "Tidak ada yang perlu diputuskan atau ditindaklanjuti oleh leadership.","Choices taken without asking. Review each one: the last column says what is expected from you.": "Pilihan yang diambil tanpa bertanya. Tinjau satu per satu: kolom terakhir menyebut apa yang diharapkan darimu.","The agent made no decision on its own: every choice was the user's.": "Agent tidak mengambil keputusan sendiri: semua pilihan dari user.","This work adds or changes no database query that needs an index.": "Pekerjaan ini tidak menambah atau mengubah query database yang butuh index.","No tracker task was given for this work. Criteria were derived from the request.": "Tidak ada task tracker untuk pekerjaan ini. Kriteria diturunkan dari permintaan.","No console error and no unexpected 4xx/5xx response during the run.": "Tidak ada error console dan tidak ada response 4xx/5xx yang tidak terduga selama run.","No bug was fixed during this work.": "Tidak ada bug yang diperbaiki dalam pekerjaan ini.","Branch not recorded": "Branch tidak dicatat","none": "tidak ada","no scenario": "tidak ada skenario","Detail:": "Detail:","Environment": "Environment","Date": "Tanggal","Build": "Build","Tester": "Tester","Evidence": "Bukti","scenarios": "skenario","All": "Semua","Positive": "Positive","Negative": "Negative","Edge": "Edge","Failed": "Gagal","E2E Report": "Laporan E2E"};
+const T = (text) => (meta.lang === 'id' && ID[text]) || text;
 const resultsDir = join(out, 'results');
 const scenarios = (existsSync(resultsDir) ? readdirSync(resultsDir) : []).filter((f) => f.endsWith('.json')).sort()
   .map((f) => JSON.parse(readFileSync(join(resultsDir, f), 'utf8')));
@@ -86,7 +89,7 @@ const stepRow = (s, st) => `<tr>
   <td>${e(st.actual)}</td>
   <td>${badge(st.pass)}</td>
   <td>${e(st.verifiedBy)}</td>
-  <td>${st.screenshot ? `<img class="thumb" loading="lazy" src="${e(mediaUrl(st.screenshot))}" alt="Step ${st.n}: ${e(st.title)}">` : '<span class="empty">none</span>'}</td>
+  <td>${st.screenshot ? `<img class="thumb" loading="lazy" src="${e(mediaUrl(st.screenshot))}" alt="Step ${st.n}: ${e(st.title)}">` : `<span class="empty">${T("none")}</span>`}</td>
 </tr>`;
 
 const scenarioHtml = (s) => `<article class="card scenario" id="s-${e(s.id)}" data-type="${e(s.type)}" data-failed="${scenarioStatus(s) === false}">
@@ -96,74 +99,74 @@ const scenarioHtml = (s) => `<article class="card scenario" id="s-${e(s.id)}" da
     <video controls playsinline preload="metadata" aria-label="Video: ${e(s.title)}"><source src="${e(mediaUrl(s.video))}" type="video/webm"></video>
     <ol class="chapters" aria-label="Video chapters">${s.steps.map((st) => `<li><button type="button" data-seek="${st.t}"><time>${mmss(st.t)}</time><span>${st.n}. ${e(st.title)}</span>${badge(st.pass)}</button></li>`).join('')}</ol>
   </div>
-  <div class="tablewrap"><table><thead><tr><th>#</th><th>Step</th><th>Expected</th><th>Actual</th><th>Result</th><th>Verified by</th><th>Screenshot</th></tr></thead>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>${T("Step")}</th><th>${T("Expected")}</th><th>${T("Actual")}</th><th>${T("Result")}</th><th>${T("Verified by")}</th><th>${T("Screenshot")}</th></tr></thead>
   <tbody>${s.steps.map((st) => stepRow(s, st)).join('')}</tbody></table></div>
 </article>`;
 
 const html = `<!doctype html>
 <html lang="${e(meta.lang ?? 'en')}"><head><meta charset="utf-8"><meta name="generator" content="claude-setup e2e-report"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>E2E Report · ${e(meta.title)}</title><style>${css}</style></head><body><div class="layout">
+<title>${T('E2E Report')} · ${e(meta.title)}</title><style>${css}</style></head><body><div class="layout">
 <nav class="toc" aria-label="Contents">
-  <b>Report</b><a href="#summary">Summary</a><a href="#attention">Needs attention</a><a href="#agent-decisions">Decisions the agent made</a><a href="#indexes">Database indexes</a><a href="#coverage">Tasks and AC coverage</a><a href="#scenarios">Scenarios</a><a href="#problems">Problems found</a><a href="#regressions">Regression catalog</a>
-  <b>Scenarios</b>${scenarios.map((s) => `<a href="#s-${e(s.id)}">${e(s.id)} · ${e(s.title)}</a>`).join('')}
+  <b>${T("Report")}</b><a href="#summary">${T("Summary")}</a><a href="#attention">${T("Needs attention")}</a><a href="#agent-decisions">${T("Decisions the agent made")}</a><a href="#indexes">${T("Database indexes")}</a><a href="#coverage">${T("Tasks and AC coverage")}</a><a href="#scenarios">${T("Scenarios")}</a><a href="#problems">${T("Problems found")}</a><a href="#regressions">${T("Regression catalog")}</a>
+  <b>${T("Scenarios")}</b>${scenarios.map((s) => `<a href="#s-${e(s.id)}">${e(s.id)} · ${e(s.title)}</a>`).join('')}
 </nav>
 <main>
 <header id="summary">
-  <h1>E2E Report · ${e(meta.title)}</h1>
+  <h1>${T('E2E Report')} · ${e(meta.title)}</h1>
   <p class="lede">${e(meta.summary ?? '')}</p>
-  <div class="chips branches" aria-label="Branches">${(meta.branches ?? []).map((b) => `<span class="chip branch r-${e(String(b.role ?? 'branch').toLowerCase().replace(/[^a-z]/g, ''))}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 0-2.5 1.58v6.34a1.75 1.75 0 1 0 1.5 0V8.5h4.25A2.75 2.75 0 0 0 11 5.83a1.75 1.75 0 1 0-1.5-.02A1.25 1.25 0 0 1 8.25 7H4V4.83c.6-.28 1-.88 1-1.58Z"/></svg><b>${e(b.role ?? 'branch')}</b><code>${e(b.name)}</code></span>`).join('') || '<span class="chip gapchip">Branch not recorded</span>'}</div>
+  <div class="chips branches" aria-label="Branches">${(meta.branches ?? []).map((b) => `<span class="chip branch r-${e(String(b.role ?? 'branch').toLowerCase().replace(/[^a-z]/g, ''))}"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M5 3.25a1.75 1.75 0 1 0-2.5 1.58v6.34a1.75 1.75 0 1 0 1.5 0V8.5h4.25A2.75 2.75 0 0 0 11 5.83a1.75 1.75 0 1 0-1.5-.02A1.25 1.25 0 0 1 8.25 7H4V4.83c.6-.28 1-.88 1-1.58Z"/></svg><b>${e(b.role ?? 'branch')}</b><code>${e(b.name)}</code></span>`).join('') || `<span class="chip gapchip">${T("Branch not recorded")}</span>`}</div>
   <div class="chips">
-    ${[['Environment', meta.environment], ['Date', meta.date], ['Build', meta.build], ['Tester', meta.tester], ['Evidence', meta.evidence]].filter(([, v]) => v).map(([k, v]) => `<span class="chip"><b>${k}:</b> ${e(v)}</span>`).join('')}
+    ${[[T('Environment'), meta.environment], [T('Date'), meta.date], [T('Build'), meta.build], [T('Tester'), meta.tester], [T('Evidence'), meta.evidence]].filter(([, v]) => v).map(([k, v]) => `<span class="chip"><b>${k}:</b> ${e(v)}</span>`).join('')}
   </div>
   <div class="stats">
-    <div class="stat"><b>${scenarios.length}</b><span>scenarios (${['positive', 'negative', 'edge'].map((t) => `${scenarios.filter((s) => s.type === t).length} ${t}`).join(', ')})</span></div>
-    <div class="stat ok"><b>${total.pass}</b><span>steps passed</span></div>
-    <div class="stat ${total.fail ? 'bad' : ''}"><b>${total.fail}</b><span>steps failed</span></div>
-    <div class="stat"><b>${total.skip}</b><span>steps skipped</span></div>
-    <div class="stat ${problems.length ? 'bad' : ''}"><b>${problems.length}</b><span>console / request problems</span></div>
-    <div class="stat ${coverage.some((c) => c.status !== 'pass') ? 'bad' : 'ok'}"><b>${coverage.filter((c) => c.status === 'pass').length}/${coverage.length}</b><span>acceptance criteria proven</span></div>
+    <div class="stat"><b>${scenarios.length}</b><span>${T('scenarios')} (${['positive', 'negative', 'edge'].map((t) => `${scenarios.filter((s) => s.type === t).length} ${t}`).join(', ')})</span></div>
+    <div class="stat ok"><b>${total.pass}</b><span>${T("steps passed")}</span></div>
+    <div class="stat ${total.fail ? 'bad' : ''}"><b>${total.fail}</b><span>${T("steps failed")}</span></div>
+    <div class="stat"><b>${total.skip}</b><span>${T("steps skipped")}</span></div>
+    <div class="stat ${problems.length ? 'bad' : ''}"><b>${problems.length}</b><span>${T("console / request problems")}</span></div>
+    <div class="stat ${coverage.some((c) => c.status !== 'pass') ? 'bad' : 'ok'}"><b>${coverage.filter((c) => c.status === 'pass').length}/${coverage.length}</b><span>${T("acceptance criteria proven")}</span></div>
   </div>
 </header>
 
-<h2 id="attention">Needs attention (tech lead, VP, CTO, stakeholders)</h2>
-${(meta.attention ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>For</th><th>Level</th><th>What</th><th>Why it matters</th><th>Action needed</th></tr></thead><tbody>
+<h2 id="attention">${T("Needs attention (tech lead, VP, CTO, stakeholders)")}</h2>
+${(meta.attention ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>${T("For")}</th><th>${T("Level")}</th><th>${T("What")}</th><th>${T("Why it matters")}</th><th>${T("Action needed")}</th></tr></thead><tbody>
 ${meta.attention.map((a) => `<tr><td><b>${e(a.audience)}</b></td><td><span class="b lv-${e(a.level ?? 'info')}">${e((a.level ?? 'info').toUpperCase())}</span></td><td>${e(a.title)}</td><td>${e(a.detail)}</td><td>${e(a.action)}</td></tr>`).join('')}</tbody></table></div>`
-  : '<p class="empty">Nothing needs a decision or follow-up from leadership.</p>'}
+  : `<p class="empty">${T("Nothing needs a decision or follow-up from leadership.")}</p>`}
 
-<h2 id="agent-decisions">Decisions the agent made</h2>
-${(meta.agentDecisions ?? []).length ? `<p class="lede">Choices taken without asking. Review each one: the last column says what is expected from you.</p>
-<div class="tablewrap"><table><thead><tr><th>#</th><th>Decision</th><th>Why</th><th>Alternative rejected</th><th>Impact</th><th>How to reverse</th><th>Your action</th></tr></thead><tbody>
+<h2 id="agent-decisions">${T("Decisions the agent made")}</h2>
+${(meta.agentDecisions ?? []).length ? `<p class="lede">${T("Choices taken without asking. Review each one: the last column says what is expected from you.")}</p>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>${T("Decision")}</th><th>${T("Why")}</th><th>${T("Alternative rejected")}</th><th>${T("Impact")}</th><th>${T("How to reverse")}</th><th>${T("Your action")}</th></tr></thead><tbody>
 ${meta.agentDecisions.map((d, i) => `<tr><td>D${i + 1}</td><td><b>${e(d.title)}</b></td><td>${e(d.reason)}</td><td>${e(d.alternative)}</td><td>${e(d.impact)}</td><td>${e(d.reverse)}</td><td><span class="b act-${e(d.action ?? 'none')}">${e((d.action ?? 'none').toUpperCase())}</span></td></tr>`).join('')}</tbody></table></div>`
-  : '<p class="empty">The agent made no decision on its own: every choice was the user\'s.</p>'}
+  : `<p class="empty">${T("The agent made no decision on its own: every choice was the user's.")}</p>`}
 
-<h2 id="indexes">Database indexes</h2>
-${(meta.indexes ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>Table or collection</th><th>Index</th><th>Query it serves</th><th>Local / dev</th><th>Staging</th><th>Production</th><th>Created by</th></tr></thead><tbody>
+<h2 id="indexes">${T("Database indexes")}</h2>
+${(meta.indexes ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>${T("Table or collection")}</th><th>${T("Index")}</th><th>${T("Query it serves")}</th><th>${T("Local / dev")}</th><th>${T("Staging")}</th><th>${T("Production")}</th><th>${T("Created by")}</th></tr></thead><tbody>
 ${meta.indexes.map((x) => `<tr><td><code>${e(x.table)}</code></td><td><code>${e(x.index)}</code></td><td>${e(x.query)}</td>${['dev', 'staging', 'production'].map((env) => `<td>${idxBadge(x[env])}</td>`).join('')}<td>${e(x.owner)}</td></tr>`).join('')}</tbody></table></div>
-<p class="lede">Detail: ${e(meta.indexDoc ?? 'docs/db-index/<feature>.md')}</p>`
-  : '<p class="empty">This work adds or changes no database query that needs an index.</p>'}
+<p class="lede">${T('Detail:')} ${e(meta.indexDoc ?? 'docs/db-index/<feature>.md')}</p>`
+  : `<p class="empty">${T("This work adds or changes no database query that needs an index.")}</p>`}
 
-<h2 id="coverage">Tasks and AC coverage</h2>
-${coverage.length ? `<div class="tablewrap"><table><thead><tr><th>Task</th><th>AC</th><th>Acceptance criterion (as written)</th><th>Proven by</th><th>Case types</th><th>Status</th></tr></thead><tbody>
+<h2 id="coverage">${T("Tasks and AC coverage")}</h2>
+${coverage.length ? `<div class="tablewrap"><table><thead><tr><th>${T("Task")}</th><th>${T("AC")}</th><th>${T("Acceptance criterion (as written)")}</th><th>${T("Proven by")}</th><th>${T("Case types")}</th><th>${T("Status")}</th></tr></thead><tbody>
 ${coverage.map((c) => `<tr><td>${taskLink(c.task)}<br><small>${e(c.task.title)}</small></td><td>AC${c.n}</td><td>${e(c.text)}</td>
-<td>${c.hits.length ? [...new Set(c.hits.map((h) => h.scenario.id))].map((id) => `<a href="#s-${e(id)}">${e(id)}</a>`).join(', ') : '<span class="empty">no scenario</span>'}</td>
+<td>${c.hits.length ? [...new Set(c.hits.map((h) => h.scenario.id))].map((id) => `<a href="#s-${e(id)}">${e(id)}</a>`).join(', ') : `<span class="empty">${T("no scenario")}</span>`}</td>
 <td>${c.types.map((t) => `<span class="b t-${e(t)}">${e(t.toUpperCase())}</span>`).join(' ')}</td><td>${covBadge[c.status]}</td></tr>`).join('')}
-</tbody></table></div>` : '<p class="empty">No tracker task was given for this work. Criteria were derived from the request.</p>'}
+</tbody></table></div>` : `<p class="empty">${T("No tracker task was given for this work. Criteria were derived from the request.")}</p>`}
 
-<h2 id="scenarios">Scenarios</h2>
+<h2 id="scenarios">${T("Scenarios")}</h2>
 <div class="filters" role="group" aria-label="Filter scenarios">
-  ${['all', 'positive', 'negative', 'edge', 'failed'].map((f, i) => `<button type="button" data-filter="${f}" aria-pressed="${i === 0}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}
+  ${['all', 'positive', 'negative', 'edge', 'failed'].map((f, i) => `<button type="button" data-filter="${f}" aria-pressed="${i === 0}">${T(f[0].toUpperCase() + f.slice(1))}</button>`).join('')}
 </div>
 ${scenarios.map(scenarioHtml).join('\n')}
 
-<h2 id="problems">Problems found</h2>
-${problems.length ? `<div class="tablewrap"><table><thead><tr><th>Scenario</th><th>Step</th><th>Kind</th><th>Detail</th></tr></thead><tbody>
+<h2 id="problems">${T("Problems found")}</h2>
+${problems.length ? `<div class="tablewrap"><table><thead><tr><th>${T("Scenario")}</th><th>${T("Step")}</th><th>${T("Kind")}</th><th>${T("Detail")}</th></tr></thead><tbody>
 ${problems.map((p) => `<tr><td><a href="#s-${e(p.scenario.id)}">${e(p.scenario.id)}</a></td><td>${p.step}</td><td>${e(p.kind)}</td><td><code>${e(p.text)}</code></td></tr>`).join('')}</tbody></table></div>`
-  : '<p class="empty">No console error and no unexpected 4xx/5xx response during the run.</p>'}
+  : `<p class="empty">${T("No console error and no unexpected 4xx/5xx response during the run.")}</p>`}
 
-<h2 id="regressions">Regression catalog</h2>
-${(meta.regressions ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>Bug</th><th>Trigger</th><th>Symptom</th><th>Root cause</th><th>Expected behavior</th><th>Scenario</th></tr></thead><tbody>
+<h2 id="regressions">${T("Regression catalog")}</h2>
+${(meta.regressions ?? []).length ? `<div class="tablewrap"><table><thead><tr><th>${T("Bug")}</th><th>${T("Trigger")}</th><th>${T("Symptom")}</th><th>${T("Root cause")}</th><th>${T("Expected behavior")}</th><th>${T("Scenario")}</th></tr></thead><tbody>
 ${meta.regressions.map((r) => `<tr><td>${e(r.title)}</td><td>${e(r.trigger)}</td><td>${e(r.symptom)}</td><td>${e(r.rootCause)}</td><td>${e(r.expected)}</td><td>${r.scenario ? `<a href="#s-${e(r.scenario)}">${e(r.scenario)}</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
-  : '<p class="empty">No bug was fixed during this work.</p>'}
+  : `<p class="empty">${T("No bug was fixed during this work.")}</p>`}
 </main></div>
 <dialog id="zoom"><img alt=""></dialog>
 <script>
