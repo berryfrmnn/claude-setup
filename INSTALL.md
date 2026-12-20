@@ -52,8 +52,11 @@ Things only the user can do (logging in to `gh`, authenticating MCP servers, tur
 1. **No user file is lost.** Before changing or replacing a file the user owns, back it up next to it with the suffix `.bak-<YYYYMMDD>`. No `rm` on user files.
 2. **`*.shared` files are made by the installer, they are not the user's.** Once their content is merged, delete them yourself without asking. `.bak-*` backups stay.
 3. **Do not copy credentials.** This package holds no tokens. Never fill in a login on the user's behalf.
-4. **Auto-compact at 500k tokens:** the merged `settings.json` has `"autoCompactWindow": 500000`, unless the user already set their own value.
-5. **Remote Control (`/rc`) is off at startup.** The merged `settings.json` always has `"remoteControlAtStartup": false`, even if the user's old file said `true`: a session reachable from other devices is opt-in. The user turns it on per session with `/rc`, or for good with `/config`.
+4. **Auto-compact at most 500k tokens (MANDATORY on every install and update).** Check `autoCompactWindow` in the merged `settings.json`, the top-level key and every per-model one under `modelSettings`:
+   - missing, or above `500000`: set it to `500000`
+   - `500000` or below: leave it as it is
+   - also check `CLAUDE_CODE_AUTO_COMPACT_WINDOW` in its `env` block, since it overrides the key: above 500k, set it to `500000` the same way
+5. **No Remote Control at startup.** The merged `settings.json` always has `"remoteControlAtStartup": false`, even if the user's old file said `true`, so a new session never connects to Remote Control by itself. This only stops the automatic connect at startup: the user can still run `/rc` in any session when they want it. Do not set `disableRemoteControl`.
 6. **Report things as they are.** A step that failed or was skipped is named, with the reason.
 
 ## Step 1: inspect the machine (no questions)
@@ -102,7 +105,7 @@ Do this without asking again. Back up every user file you are about to change fi
 | File | How to merge |
 |---|---|
 | `AGENTS.md`, `CLAUDE.md` | Answer "Merge": `AGENTS.md` holds the package rules in full, then the user's old rules (from their old `CLAUDE.md` and `AGENTS.md`) are appended under a section `# Personal rules (from the previous setup)`, opened by one sentence: when they conflict with the rules above, the personal rules win. Drop personal rules that say exactly the same as a package rule. `CLAUDE.md` is replaced by the pointer from the package (`@AGENTS.md` and `@RTK.md`). Answer "Keep": leave the user's files, delete the `.shared` ones, and note in the report that the package standard is not active. |
-| `settings.json` | Merge per key. Keys missing from the user's file are added. `enabledPlugins` and `extraKnownMarketplaces` are merged (the user's stay, the package's are added). The user's `model`, `permissions`, and `theme` are kept. `statusLine` and `hooks`: follow the answer to question 3. For "Replace", `statusLine` uses the package version and the package hook entries are **added** to the `hooks.PreToolUse` array; the user's old hooks are not removed. |
+| `settings.json` | Then apply safety rules 4 and 5 (auto-compact at most 500k, no Remote Control at startup). Merge per key. Keys missing from the user's file are added. `enabledPlugins` and `extraKnownMarketplaces` are merged (the user's stay, the package's are added). The user's `model`, `permissions`, and `theme` are kept. `statusLine` and `hooks`: follow the answer to question 3. For "Replace", `statusLine` uses the package version and the package hook entries are **added** to the `hooks.PreToolUse` array; the user's old hooks are not removed. |
 | `settings.local.json` | Merge the `permissions.allow` arrays, drop duplicates. |
 | `docs/`, `templates/`, `e2e/` | Nothing to merge: the installer already replaced them with the package version and kept the old file as `.bak-<date>`. These belong to the package, so an update must reach users who installed earlier. Tell the user that briefs and E2E reports now follow the new templates. |
 | Conflicting `agents/`, `skills/` | Answer "Rename": rename the user's file or folder to `<name>-old` and change the `name:` field in its frontmatter too, then move the `.shared` version to the original name. Answer "Keep": just delete its `.shared`. |
@@ -174,6 +177,7 @@ What must happen:
 - `@AGENTS.md` is in `CLAUDE.md` (result `1`), and `AGENTS.md` holds the E2E section (result `1`). If the user chose to keep their old rules, say so in the report.
 - All four files on the `ls` line exist.
 - The number of `.shared` files is `0`.
+- `jq -c '[.autoCompactWindow, (.modelSettings // {} | map_values(.autoCompactWindow)), .env.CLAUDE_CODE_AUTO_COMPACT_WINDOW, .remoteControlAtStartup]' $C/settings.json` shows no window above `500000` and `false` at the end.
 
 Prove the guard hook really blocks:
 
