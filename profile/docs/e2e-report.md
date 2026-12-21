@@ -13,7 +13,7 @@ The plan is what makes one pass enough. Recording without it means re-recording 
    - **Edge** scenarios: empty data, limits, long text, reload mid-flow, 375px width.
    - Every AC maps to at least one positive scenario, and to a negative one wherever a failure mode exists. An AC with no scenario is written down as a gap, never left out.
 3. **Show the scenario table to the user** in chat (or in the brief) before recording when the feature is large; in auto mode, continue without waiting.
-4. **Find real selectors** by walking the flow once through DevTools (see "UI verification order" in `verification.md`).
+4. **Find real selectors** by walking the flow once in the browser tool for that environment (see "UI verification order" in `verification.md`).
 
 ## Recording: one run gives video, screenshots, and results
 
@@ -81,7 +81,7 @@ No storage available and nobody to ask (an unattended run): keep the media local
 | Local testing where the test creates its own accounts and data | Playwright | Clean isolated browser, repeatable, no leftovers in the user's session |
 | E2E recording with video | Playwright (the recorder) | Against local, with accounts the scenario creates (`@yopmail.com`) |
 
-Priority when both could do it: DevTools first, then Playwright. Smoke tests on shared environments are read-mostly: no destructive action on staging or production without the user's go-ahead.
+A tool preference in the project's `AGENTS.md` wins; otherwise this table decides, not a ranking. Test accounts written in the project docs may be used by Playwright. Smoke tests on shared environments are read-mostly: no destructive action on staging or production without the user's go-ahead.
 
 ## Keep the scenarios as a regression suite
 

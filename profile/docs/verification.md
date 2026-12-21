@@ -34,12 +34,26 @@ Duplicated validation drifts and the weaker copy becomes the hole; the strict co
 
 Paths are easy to infer wrongly with confidence (real case: six plausible paths, none existed: singular vs plural dir, wrong suffix, wrong migration extension, a type living inside another file). **Open or list each path before writing it**; a path to a nonexistent file invites someone to create a duplicate. Same for asserted behavior: verify or mark unverified, or a reviewer may fail a correct implementation.
 
-## UI verification order: DevTools first, Playwright last
+## Browser preflight: check both tools before the first line of code
+
+Both tools fail in ways that stall a run halfway: the Playwright MCP server dies, and `chrome-devtools` with remote debugging and `autoConnect` shows Chrome's "Allow remote debugging?" dialog on first connect, which blocks until someone clicks. Find out at the start, while the user is still watching.
+
+Check the tool the work needs (`AGENTS.md` Code Work Rules #4: Playwright for local work, `chrome-devtools` for an existing environment that needs the user's session; unsure: both).
+
+1. `chrome-devtools`: call `list_pages`. If Chrome shows the permission dialog, tell the user to click Allow now. No answer or an error: DevTools is down.
+2. Playwright: call `browser_tabs` (list). An error or no tools loaded: Playwright is down.
+3. Report in the first status message: `Browser tools: DevTools OK, Playwright down` (or similar).
+4. A needed tool is down, interactive session: ask the user to fix it now (`/mcp` reconnect, restart Chrome with remote debugging) before coding starts.
+5. Auto mode or `/goal`: the other tool stands in only where it can do the job (DevTools can walk a local page but cannot record video; Playwright cannot use the user's logged-in session). List the dead tool under "Needs attention". Nothing can do the job: the stop rule applies now, before any code is written.
+
+Run it once per session; a later failure falls under the stop rule in `AGENTS.md`. Projects with nothing user-visible skip it.
+
+## UI verification order: walk the page first, script last
 
 **Mandatory order.** Writing Playwright first means guessing selectors in a loop; real selectors come only from a running page.
 
 1. Start the app
-2. Open the page via `chrome-devtools` MCP; manually walk the golden path, click real buttons, fill real forms
+2. Open the page with the tool the environment calls for (Playwright MCP headless for local, `chrome-devtools` for an existing environment); manually walk the golden path, click real buttons, fill real forms
 3. Accessibility snapshot: record each element's role, name, level exactly
 4. Attributes not in the snapshot (type, name, id): read via script evaluation, don't infer
 5. Console clean, no 4xx/5xx, layout holds on desktop and 375px with no horizontal scroll

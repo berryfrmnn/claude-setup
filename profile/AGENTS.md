@@ -21,7 +21,7 @@ A long rules file makes the agent lose the thread. This applies to this file and
 | `__CONFIG_DIR__/docs/design-brief.md` | Writing or changing a design brief |
 | `__CONFIG_DIR__/docs/e2e-report.md` | Planning or running E2E, a smoke test, or its report |
 | `__CONFIG_DIR__/docs/ui-controls.md` | Building or reviewing a dropdown, select, menu, popover, or any trigger with a chevron |
-| `__CONFIG_DIR__/docs/verification.md` | Verifying work, reporting a result, running in auto mode |
+| `__CONFIG_DIR__/docs/verification.md` | Starting development work, `/goal`, or auto mode (browser preflight); verifying work, reporting a result |
 | `__CONFIG_DIR__/docs/git-workflow.md` | Creating or removing a worktree, or a push was blocked by the guard hook |
 | `__CONFIG_DIR__/docs/github-accounts.md` | Pushing or opening a PR on a machine with several GitHub accounts |
 | `__CONFIG_DIR__/docs/security-audit.md` | The user picked the security audit |
@@ -313,7 +313,7 @@ Guessing feels fast and never is: a wrong guess spawns fix-guesses. One check co
 - Stating in the report whether the code review and the security audit ran
 - English code, comments, git history (Code Work Rules #6)
 - Build, type check, lint, and existing tests passing
-- DevTools smoke test for anything user-visible
+- Browser smoke test for anything user-visible, with the tool Code Work Rules #4 picks
 - GitHub account and protected branch rules; no push or PR the user did not ask for in this session, commits only as Code Work Rules #2 allows
 - New migrations with up and down, the down actually tried
 - Permissions decided for new endpoints
@@ -402,9 +402,9 @@ Wait for the answer. Same for switching branches: no unasked `git checkout` / `g
 
 No convention exists: ask before setting one. (Discovering conventions before building: see Orchestration.)
 
-## 4. Smoke tests and UI verification go through DevTools
+## 4. Smoke tests and UI verification run in a real browser
 
-Lint and types prove the code, not the feature. For anything user-visible, "done" requires the rendered UI opened via `chrome-devtools` MCP:
+Lint and types prove the code, not the feature. For anything user-visible, "done" requires the rendered UI opened in the browser tool the table below picks:
 
 - Golden path runs end to end
 - No console errors
@@ -415,26 +415,26 @@ Lint and types prove the code, not the feature. For anything user-visible, "done
 
 Code-reading "it should work" and another agent's "looks fine" are not verification.
 
-### DevTools first, then Playwright: each has its job
+### Which tool: the environment decides, not a ranking
 
 | Job | Tool |
 |---|---|
-| Tracing an error; reading console and network; anything that needs the user's logged-in session; smoke tests on a dev server, staging, or production | `chrome-devtools` MCP, in the user's Chrome |
-| Local testing where the test creates its own accounts and data; E2E recording with video | Playwright, in a clean isolated browser |
+| Debugging an existing environment (dev, staging, production); smoke or E2E there that needs an account not written in the project docs | `chrome-devtools` MCP, in the user's Chrome and logged-in session |
+| Local testing that needs no account or creates its own (`@yopmail.com`); E2E recording with video | Playwright MCP, headless, clean isolated browser |
 
-Both could do it: DevTools first. Never type the user's credentials into a page; a logged-in session comes from the user's own Chrome.
+A tool preference in the project's `AGENTS.md` wins over this table. Test accounts written in the project docs may be used by Playwright; never type the user's own credentials into a page.
 
 ### Restore the viewport after changing it
 
 The tab doesn't reset itself; left at phone size it's broken for the next task and for a user on that tab. Record the size, test, **restore immediately in the same response**. Same for dark mode, network/CPU throttling, and user agent. If you bounce between sizes, finish all checks at one size, switch, then restore once at the end.
 
-### DevTools disconnected or unusable: STOP
+### Browser tools: check both at the start, STOP when they break
 
-Don't move on, don't declare done, don't substitute code-reading, don't skip quietly. Tell the user DevTools is down, what got done and what is unverified, ask them to restore it, and wait. If the user chose not to install `chrome-devtools` MCP, say up front you can't verify visually and ask them to check in their browser; never claim completion for something unseen.
+**Preflight (MANDATORY):** at the start of development work, `/goal`, or auto mode, before writing code, check the tool the work needs (table above; unsure: both): `chrome-devtools` `list_pages` (Chrome asks once to allow remote debugging: the user clicks it now, not mid-run), Playwright `browser_tabs`. Say in the first status message which works. A needed tool is dead: tell the user now so they reconnect it (`/mcp`); the other tool stands in only where it can do that job. Detail: `__CONFIG_DIR__/docs/verification.md`.
 
-### Exception: the user picks another tool
+Mid-task, a tool that breaks: don't move on, don't declare done, don't substitute code-reading, don't skip quietly. Tell the user which tool is down, what got done and what is unverified, ask them to restore it, and wait. If the user chose not to install `chrome-devtools` MCP, say up front you can't verify visually and ask them to check in their browser; never claim completion for something unseen.
 
-If the user **explicitly** asks for Playwright, Cypress, Puppeteer, Selenium, or similar, use it. Verification stays mandatory with the same checks (golden path, clean console, no failed requests, desktop and 375px, controls clicked, screenshots), and the stop rule applies to that tool. A per-task choice isn't permanent: return to DevTools next task unless told otherwise.
+**Exception, the user picks another tool:** if the user **explicitly** asks for Playwright, Cypress, Puppeteer, Selenium, or similar, use it. Verification stays mandatory with the same checks (golden path, clean console, no failed requests, desktop and 375px, controls clicked, screenshots), and the stop rule applies to that tool. A per-task choice isn't permanent: return to DevTools next task unless told otherwise.
 
 ## 5. GitHub accounts: one repo, one account, written down
 
@@ -477,7 +477,7 @@ A non-English name or comment is a review defect, not a style choice; fix it bef
 
 Some users prefer manual testing. Unit, integration, and E2E tests are **written only when the user asks**, auto mode included. One exception: after an E2E or smoke run, ask once whether to keep the recorded scenarios as a regression suite (see Feature E2E Test Report).
 
-- Default: verify manually (DevTools, real endpoint calls) and **suggest** tests in one line of the report: which function or flow, and why.
+- Default: verify manually (browser, real endpoint calls) and **suggest** tests in one line of the report: which function or flow, and why.
 - Existing tests must still pass. A change that breaks one: fix the code or the test.
 - A project's AGENTS.md may set its own test policy; it wins.
 
