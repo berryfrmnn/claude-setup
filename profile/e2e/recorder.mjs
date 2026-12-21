@@ -1,4 +1,5 @@
 // E2E recorder: one run of a scenario produces a video, a screenshot per step, and a results file.
+// Screenshots only (faster, no video, no pacing): spec.video = false or E2E_VIDEO=0.
 // Usage and API: README.md in this folder. Credentials must be read by the scenario at run time and never logged.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, copyFileSync, rmSync } from 'node:fs';
@@ -39,7 +40,7 @@ function overlay() {
 }
 
 /**
- * spec: { id, slug, title, type: 'positive'|'negative'|'edge', out, baseURL?, viewport?, slowMo?, channel?, headless? }
+ * spec: { id, slug, title, type: 'positive'|'negative'|'edge', out, baseURL?, viewport?, slowMo?, channel?, headless?, video? }
  * body: async (S) => { await S.step(...) }
  */
 export async function runScenario(spec, body) {
@@ -50,10 +51,13 @@ export async function runScenario(spec, body) {
   mkdirSync(join(out, 'results'), { recursive: true });
   const viewport = spec.viewport ?? { width: 1440, height: 900 };
   const name = `${spec.id}-${spec.slug}`;
+  const withVideo = spec.video ?? process.env.E2E_VIDEO !== '0';
+  // Pauses only exist so a viewer can follow the video; screenshots need just a short settle.
+  const pace = (ms) => sleep(withVideo ? ms : Math.min(ms, 300));
 
   // channel 'chrome' uses the installed Google Chrome, so no browser download is needed.
-  const browser = await chromium.launch({ channel: spec.channel ?? 'chrome', headless: spec.headless ?? true, slowMo: spec.slowMo ?? 200 });
-  const ctx = await browser.newContext({ viewport, baseURL: spec.baseURL, recordVideo: { dir: raw, size: viewport } });
+  const browser = await chromium.launch({ channel: spec.channel ?? 'chrome', headless: spec.headless ?? true, slowMo: spec.slowMo ?? (withVideo ? 200 : 0) });
+  const ctx = await browser.newContext({ viewport, baseURL: spec.baseURL, ...(withVideo && { recordVideo: { dir: raw, size: viewport } }) });
   await ctx.addInitScript(overlay);
   const page = await ctx.newPage();
   page.setDefaultTimeout(spec.timeout ?? 20000);
@@ -89,11 +93,11 @@ export async function runScenario(spec, body) {
       await locator.scrollIntoViewIfNeeded();
       await locator.evaluate((el) => { el.__e2eOutline = el.style.outline; el.style.outline = '3px solid #ef4444'; el.style.outlineOffset = '2px'; });
       const box = await locator.boundingBox();
-      if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
-      await sleep(500);
+      if (box) await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: withVideo ? 12 : 1 });
+      await pace(500);
       if (kind === 'click') await locator.click();
       else if (kind === 'fill') await locator.fill(String(value));
-      else if (kind === 'type') { await locator.click(); await locator.pressSequentially(String(value), { delay: 50 }); }
+      else if (kind === 'type') { await locator.click(); await locator.pressSequentially(String(value), { delay: withVideo ? 50 : 0 }); }
       else if (kind === 'select') await locator.selectOption(value);
       else if (kind === 'check') await locator.check();
       else throw new Error(`unknown action kind: ${kind}`);
@@ -118,7 +122,7 @@ export async function runScenario(spec, body) {
       await S.caption(`${n}. ${title}`);
       try { rec.actual = String((await fn()) ?? ''); rec.pass = true; }
       catch (e) { rec.actual = String(e.message).split('\n')[0]; rec.pass = false; }
-      await sleep(1200);
+      await pace(1200);
       const shot = `${name}-s${String(n).padStart(2, '0')}.jpg`;
       await hide('hidden');
       await page.screenshot({ path: join(media, shot), type: 'jpeg', quality: 78 }).then(() => { rec.screenshot = `media/${shot}`; }).catch(() => {});
@@ -126,7 +130,7 @@ export async function runScenario(spec, body) {
       allowed = [];
       steps.push(rec);
       console.log(`${rec.pass ? 'PASS' : 'FAIL'} ${spec.id} #${n} ${title} :: ${rec.actual.slice(0, 140)}`);
-      await sleep(800);
+      await pace(800);
       if (!rec.pass && !opts.soft) { stopped = true; throw new Stop(title); }
     },
     /** Record a step that could not be run, with the reason. It counts as skipped, never as passed. */
@@ -142,10 +146,10 @@ export async function runScenario(spec, body) {
   catch (e) { if (!(e instanceof Stop)) { fatal = String(e.message).split('\n')[0]; console.log('SCENARIO ERROR:', fatal); } }
   const duration = now();
   await page.close(); await ctx.close(); await browser.close();
-  copyFileSync(await video.path(), join(media, `${name}.webm`));
+  if (video) copyFileSync(await video.path(), join(media, `${name}.webm`));
   rmSync(raw, { recursive: true, force: true });
 
-  const result = { id: spec.id, slug: spec.slug, title: spec.title, type: spec.type ?? 'positive', duration, video: `media/${name}.webm`, viewport, steps, problems, fatal, recordedAt: new Date().toISOString() };
+  const result = { id: spec.id, slug: spec.slug, title: spec.title, type: spec.type ?? 'positive', duration, video: video ? `media/${name}.webm` : null, viewport, steps, problems, fatal, recordedAt: new Date().toISOString() };
   writeFileSync(join(out, 'results', `${name}.json`), JSON.stringify(result, null, 2));
   const count = (v) => steps.filter((s) => s.pass === v).length;
   if (fatal || count(false)) process.exitCode = 1; // lets a kept scenario file fail a CI run

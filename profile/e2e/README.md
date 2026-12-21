@@ -1,6 +1,6 @@
 # E2E recorder
 
-One run of a scenario file gives three things at once: a **video**, a **screenshot per step**, and a **results file**. `build-report.mjs` turns them into the interactive HTML report.
+One run of a scenario file gives three things at once: a **video**, a **screenshot per step**, and a **results file**. Screenshots only (much faster, no video): run with `E2E_VIDEO=0` or set `video: false` in the spec; the report then shows the step table without a player. `build-report.mjs` turns them into the interactive HTML report.
 
 Playwright is only the camera here. Find real selectors first by walking the flow in DevTools.
 

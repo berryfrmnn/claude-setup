@@ -227,21 +227,22 @@ Use the harness's multiple-choice question tool (`AskUserQuestion` in Claude Cod
 - **Brainstorm first with `superpowers:brainstorming` (MANDATORY).** The `superpowers` plugin is required for this. Missing: say so, install it (`claude plugin install superpowers@claude-plugins-official`), then continue.
 - **Always the template, whatever the repo already has (MANDATORY).** Every new brief is a copy of `__CONFIG_DIR__/templates/design-brief.html`. Briefs already in the repo are **not** a style to copy, however many or recent: they predate the template. Only the user changes this: an explicit request in the session, or a template the project's `AGENTS.md` names by path.
 - **Updating an old brief** that is not on the template: move it onto the template, keeping its content and history.
-- **Proof before reporting done:** the file has `<meta name="generator" content="claude-setup design-brief">`. Missing means it was not built from the template: redo it.
+- **Proof before reporting done:** the file has `<meta name="generator" content="claude-setup design-brief">` and the template's open-questions block with its **Copy prompt** button (`id="copy-prompt"`), clicked once in the browser to confirm it copies. Either missing means it was not built from the template: redo it.
 - HTML at `docs/<feature>/index.html`, **one brief per feature**: every aspect (mobile, desktop, flows) is a section of that one file.
 - Always present: summary, tasks and AC, decisions, flowchart, sequence diagram, ERD, mockups, negative scenarios, open questions, **decision and change history**, and the **branch name** in the header.
 - **Decision and change history is never optional.** Every decision and every change after the first version gets a dated row (what changed, who decided). Update it in the same edit as the change.
 - Technical terms stay in English, whatever language the brief is written in.
 
-# Feature E2E Test Report (screenshots and video in one pass)
+# Feature E2E Test Report (screenshots, plus video when chosen, in one pass)
 
 ## When
 
 | Situation | Action |
 |---|---|
-| User asks | Run it and write the report |
-| A feature or user-visible fix is implemented, and the user said nothing about E2E | **Ask once** with the question tool, recommended option first: **"Run E2E with video and write the HTML report (Recommended)"**, "Screenshots only, no video", "Skip, report results in chat" |
-| **Auto mode** | **Mandatory**, with video, or the report is invalid |
+| Briefing, brainstorm, or the start of work on a feature or user-visible fix, `/goal` and auto mode included | **Ask the report format once, up front** (with the brief question when there is one; video takes much longer): **"Video + screenshots (Recommended)"**, "Screenshots only (faster)", "No report, results in chat" (not offered in `/goal` or auto mode). No answer: video + screenshots |
+| User asks | Run it in the chosen format |
+| Implemented, and the format was never asked | Ask now, same options |
+| **Auto mode** | **Mandatory**, in the format chosen at the start |
 | The user asks for a smoke test or E2E | Run it, and afterwards **ask once** whether to keep the scenarios as an automated regression suite (recommended: yes) |
 | Trivial work with nothing user-visible | Skip |
 
@@ -254,7 +255,7 @@ If the browser tools are unusable, the stop rule (Code Work Rules #4) applies: s
 - **Plan before recording:** a scenario table mapped to every task and AC, so one run is enough.
 - **Negative and edge cases are mandatory.** A report with only positive cases is incomplete.
 - **Tracker tasks are named:** work from ClickUp, Jira, Flownest or another tracker lists each task (ID, title, link) and quotes each AC as written. An AC with no scenario is shown as a gap.
-- **One run gives video, a screenshot per step, and results**, using `__CONFIG_DIR__/e2e/recorder.mjs`; the report is **always** built with `__CONFIG_DIR__/e2e/build-report.mjs` (never hand-written HTML, never copied from an older report in the repo; its `<head>` carries `claude-setup e2e-report`) into `docs/reports/<FEATURE_FOLDER>/`.
+- **One run gives a screenshot per step and results, plus the video unless "Screenshots only" was chosen (`E2E_VIDEO=0`)**, using `__CONFIG_DIR__/e2e/recorder.mjs`; the report is **always** built with `__CONFIG_DIR__/e2e/build-report.mjs` (never hand-written HTML, never copied from an older report in the repo; its `<head>` carries `claude-setup e2e-report`) into `docs/reports/<FEATURE_FOLDER>/`.
 - **Failures stay in the report.** Never re-record until green and hide them.
 - **The report is the final record leadership reads.** Always in the header, under the subtitle: the branch names as coloured pills (feature, dev, staging). Always present: a "Needs attention" section for the tech lead, VP, CTO and stakeholders, and a database index section whenever a query was added or changed. Its videos and screenshots never go into git: they are ignored, stored in the project's object storage (S3 or similar), and zipped by hand when another team needs them.
 - **After the run, ask once** whether to keep the scenario files as a rerunnable regression suite (recommended: yes). The buttons, selectors and scenarios are already known, so keeping them costs almost nothing.
@@ -270,7 +271,7 @@ A switch, not a mood: on when the user says "auto mode", "work until done", "sto
 The user is not watching, so two documents are how they find out what happened and what they must do next. Both are mandatory, no question asked:
 
 1. **Design brief** (`docs/<feature>/index.html`), written before the code, with a section **"Decisions the agent made"**: every choice you took without asking, the reason, the alternative you rejected, and how to reverse it.
-2. **Smoke/E2E report** (`docs/reports/<FEATURE_FOLDER>/index.html`), with video, covering **positive, negative and edge cases** and **every AC that exists** for the work (from the tracker task, the goal text, or the brief). It carries the same "Decisions the agent made" section, updated with what changed during the build, and "Needs attention".
+2. **Smoke/E2E report** (`docs/reports/<FEATURE_FOLDER>/index.html`), in the format asked at the start, covering **positive, negative and edge cases** and **every AC that exists** for the work (from the tracker task, the goal text, or the brief). It carries the same "Decisions the agent made" section, updated with what changed during the build, and "Needs attention".
 
 A decision that is missing from those sections counts as hidden. Record it when you take it, not at the end.
 

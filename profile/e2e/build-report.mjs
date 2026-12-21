@@ -95,10 +95,10 @@ const stepRow = (s, st) => `<tr>
 const scenarioHtml = (s) => `<article class="card scenario" id="s-${e(s.id)}" data-type="${e(s.type)}" data-failed="${scenarioStatus(s) === false}">
   <header><h3>${e(s.id)} · ${e(s.title)}</h3><span class="b t-${e(s.type)}">${e(s.type.toUpperCase())}</span>${badge(scenarioStatus(s))}<span class="chip">${mmss(s.duration)}</span></header>
   ${s.fatal ? `<p><span class="b bad">SCENARIO ERROR</span> ${e(s.fatal)}</p>` : ''}
-  <div class="player">
+  ${s.video ? `<div class="player">
     <video controls playsinline preload="metadata" aria-label="Video: ${e(s.title)}"><source src="${e(mediaUrl(s.video))}" type="video/webm"></video>
     <ol class="chapters" aria-label="Video chapters">${s.steps.map((st) => `<li><button type="button" data-seek="${st.t}"><time>${mmss(st.t)}</time><span>${st.n}. ${e(st.title)}</span>${badge(st.pass)}</button></li>`).join('')}</ol>
-  </div>
+  </div>` : ''}
   <div class="tablewrap"><table><thead><tr><th>#</th><th>${T("Step")}</th><th>${T("Expected")}</th><th>${T("Actual")}</th><th>${T("Result")}</th><th>${T("Verified by")}</th><th>${T("Screenshot")}</th></tr></thead>
   <tbody>${s.steps.map((st) => stepRow(s, st)).join('')}</tbody></table></div>
 </article>`;
@@ -171,7 +171,7 @@ ${meta.regressions.map((r) => `<tr><td>${e(r.title)}</td><td>${e(r.trigger)}</td
 <dialog id="zoom"><img alt=""></dialog>
 <script>
 document.querySelectorAll('.scenario').forEach((sc) => {
-  const video = sc.querySelector('video'); const buttons = [...sc.querySelectorAll('.chapters button')];
+  const video = sc.querySelector('video'); if (!video) return; const buttons = [...sc.querySelectorAll('.chapters button')];
   buttons.forEach((b) => b.addEventListener('click', () => {
     const seek = () => { video.currentTime = Math.min(Number(b.dataset.seek), video.duration || Infinity); video.play().catch(() => {}); };
     if (video.readyState >= 1) seek(); else { video.addEventListener('loadedmetadata', seek, { once: true }); video.load(); }

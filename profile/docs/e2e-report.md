@@ -15,11 +15,11 @@ The plan is what makes one pass enough. Recording without it means re-recording 
 3. **Show the scenario table to the user** in chat (or in the brief) before recording when the feature is large; in auto mode, continue without waiting.
 4. **Find real selectors** by walking the flow once in the browser tool for that environment (see "UI verification order" in `verification.md`).
 
-## Recording: one run gives video, screenshots, and results
+## Recording: one run gives screenshots, results, and video when chosen
 
 Use the recorder at `__CONFIG_DIR__/e2e/recorder.mjs` (Playwright as the camera). One scenario file per feature area; each `step()` produces, in the same run:
 
-- a **video** (`.webm`) of the whole scenario, with a caption bar naming the current step, a visible cursor dot, and an outline on the element being used
+- a **video** (`.webm`, skipped when the user chose "Screenshots only": run with `E2E_VIDEO=0`, which also drops the pauses that exist only for viewers) of the whole scenario, with a caption bar naming the current step, a visible cursor dot, and an outline on the element being used
 - a **screenshot** per step, taken with the caption hidden
 - a **result row**: title, expected, actual, pass or fail, timestamp in the video, the task and AC it proves
 - every console error and every 4xx/5xx response; a negative step that expects a 4xx declares it, anything else is listed as a problem
@@ -42,12 +42,12 @@ The report is the final record of the feature: what leadership reads to decide o
 3. **Decisions the agent made:** mandatory under `/goal` and auto mode, and whenever the agent chose something without asking: the decision, why, the alternative rejected, its impact, how to reverse it, and what the reader should do (nothing, confirm, or decide)
 3b. **Database indexes:** mandatory whenever the work adds or changes a query. Per index: table or collection, fields, the query it serves, its state in each environment (exists, requested, needed, checked not guessed), and who creates it. Links to `docs/db-index/<feature>.md`. No index involved: the section says so
 4. **Tasks and AC coverage matrix:** every task and AC, the scenarios that prove it, and its status. Multi-variant features test **every variant**
-5. **Every scenario** (positive, negative, edge) with its **video player and chapters**: clicking a step seeks the video to that step
+5. **Every scenario** (positive, negative, edge) with its **video player and chapters** when recorded (clicking a step seeks the video to that step), and its step table with a screenshot per step
 6. **Step table per scenario:** action, expected, actual, pass or fail, screenshot, how verified (UI, query, log)
 7. **Problems found:** console errors and failed requests captured during the run
 8. **Regression catalog:** every fixed bug mapped to a scenario (trigger, symptom, root cause, expected behavior, repro)
 
-**Verify the report before calling it done:** it opens with no console error, every video has a duration above zero and seeks from a chapter click, every screenshot loads. Media never goes into git: see "Where the media lives" below.
+**Verify the report before calling it done:** it opens with no console error, every video (when recorded) has a duration above zero and seeks from a chapter click, every screenshot loads. Media never goes into git: see "Where the media lives" below.
 
 ## Where the media lives: out of git, in object storage
 

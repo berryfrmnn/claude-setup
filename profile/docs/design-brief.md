@@ -80,4 +80,6 @@ A question buried in a paragraph gets no answer. In the brief, every open questi
 
 Every question also gets an optional note field. Under the questions sits a read-only box holding the generated prompt (question ID, question, answer, note) and a **Copy prompt** button. The prompt updates as the reader answers. The template implements this with `data-q` blocks and a small script: copy that block, do not rewrite it.
 
+Before reporting the brief done, open it, press Copy prompt once, and confirm the button turns to "Copied". No button means the block was rewritten: copy it back from the template.
+
 After writing the brief, tell the user: answer in the page, press Copy prompt, paste here.
