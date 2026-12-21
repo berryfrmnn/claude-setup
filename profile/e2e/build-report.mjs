@@ -9,7 +9,7 @@ const metaFile = join(out, 'report.json');
 if (!existsSync(metaFile)) { console.error(`Missing ${metaFile}. See README.md for its shape.`); process.exit(1); }
 const meta = JSON.parse(readFileSync(metaFile, 'utf8'));
 // Labels in Indonesian when report.json sets lang "id"; technical terms and status badges stay English.
-const ID = {"Report": "Laporan","Summary": "Ringkasan","Needs attention": "Perlu perhatian","Decisions the agent made": "Keputusan yang diambil agent","Database indexes": "Index database","Tasks and AC coverage": "Cakupan task dan AC","Scenarios": "Skenario","Problems found": "Masalah yang ditemukan","Regression catalog": "Katalog regresi","Needs attention (tech lead, VP, CTO, stakeholders)": "Perlu perhatian (tech lead, VP, CTO, stakeholder)","Step": "Langkah","Expected": "Hasil yang diharapkan","Actual": "Hasil sebenarnya","Result": "Hasil","Verified by": "Diverifikasi lewat","Screenshot": "Screenshot","For": "Untuk","Level": "Level","What": "Apa","Why it matters": "Kenapa penting","Action needed": "Tindakan yang dibutuhkan","Decision": "Keputusan","Why": "Alasan","Alternative rejected": "Alternatif yang ditolak","Impact": "Dampak","How to reverse": "Cara membatalkan","Your action": "Tindakanmu","Table or collection": "Tabel atau collection","Index": "Index","Query it serves": "Query yang dilayani","Local / dev": "Local / dev","Staging": "Staging","Production": "Production","Created by": "Dibuat oleh","Task": "Task","AC": "AC","Acceptance criterion (as written)": "Acceptance criterion (sesuai tulisan)","Proven by": "Dibuktikan oleh","Case types": "Jenis case","Status": "Status","Scenario": "Skenario","Kind": "Jenis","Detail": "Detail","Bug": "Bug","Trigger": "Pemicu","Symptom": "Gejala","Root cause": "Akar masalah","Expected behavior": "Perilaku yang benar","steps passed": "langkah lolos","steps failed": "langkah gagal","steps skipped": "langkah dilewati","console / request problems": "masalah console / request","acceptance criteria proven": "acceptance criteria terbukti","Nothing needs a decision or follow-up from leadership.": "Tidak ada yang perlu diputuskan atau ditindaklanjuti oleh leadership.","Choices taken without asking. Review each one: the last column says what is expected from you.": "Pilihan yang diambil tanpa bertanya. Tinjau satu per satu: kolom terakhir menyebut apa yang diharapkan darimu.","The agent made no decision on its own: every choice was the user's.": "Agent tidak mengambil keputusan sendiri: semua pilihan dari user.","This work adds or changes no database query that needs an index.": "Pekerjaan ini tidak menambah atau mengubah query database yang butuh index.","No tracker task was given for this work. Criteria were derived from the request.": "Tidak ada task tracker untuk pekerjaan ini. Kriteria diturunkan dari permintaan.","No console error and no unexpected 4xx/5xx response during the run.": "Tidak ada error console dan tidak ada response 4xx/5xx yang tidak terduga selama run.","No bug was fixed during this work.": "Tidak ada bug yang diperbaiki dalam pekerjaan ini.","Branch not recorded": "Branch tidak dicatat","none": "tidak ada","no scenario": "tidak ada skenario","Detail:": "Detail:","Environment": "Environment","Date": "Tanggal","Build": "Build","Tester": "Tester","Evidence": "Bukti","scenarios": "skenario","All": "Semua","Positive": "Positive","Negative": "Negative","Edge": "Edge","Failed": "Gagal","E2E Report": "Laporan E2E"};
+const ID = {"Previous screenshot": "Screenshot sebelumnya","Next screenshot": "Screenshot berikutnya","Close": "Tutup","Report": "Laporan","Summary": "Ringkasan","Needs attention": "Perlu perhatian","Decisions the agent made": "Keputusan yang diambil agent","Database indexes": "Index database","Tasks and AC coverage": "Cakupan task dan AC","Scenarios": "Skenario","Problems found": "Masalah yang ditemukan","Regression catalog": "Katalog regresi","Needs attention (tech lead, VP, CTO, stakeholders)": "Perlu perhatian (tech lead, VP, CTO, stakeholder)","Step": "Langkah","Expected": "Hasil yang diharapkan","Actual": "Hasil sebenarnya","Result": "Hasil","Verified by": "Diverifikasi lewat","Screenshot": "Screenshot","For": "Untuk","Level": "Level","What": "Apa","Why it matters": "Kenapa penting","Action needed": "Tindakan yang dibutuhkan","Decision": "Keputusan","Why": "Alasan","Alternative rejected": "Alternatif yang ditolak","Impact": "Dampak","How to reverse": "Cara membatalkan","Your action": "Tindakanmu","Table or collection": "Tabel atau collection","Index": "Index","Query it serves": "Query yang dilayani","Local / dev": "Local / dev","Staging": "Staging","Production": "Production","Created by": "Dibuat oleh","Task": "Task","AC": "AC","Acceptance criterion (as written)": "Acceptance criterion (sesuai tulisan)","Proven by": "Dibuktikan oleh","Case types": "Jenis case","Status": "Status","Scenario": "Skenario","Kind": "Jenis","Detail": "Detail","Bug": "Bug","Trigger": "Pemicu","Symptom": "Gejala","Root cause": "Akar masalah","Expected behavior": "Perilaku yang benar","steps passed": "langkah lolos","steps failed": "langkah gagal","steps skipped": "langkah dilewati","console / request problems": "masalah console / request","acceptance criteria proven": "acceptance criteria terbukti","Nothing needs a decision or follow-up from leadership.": "Tidak ada yang perlu diputuskan atau ditindaklanjuti oleh leadership.","Choices taken without asking. Review each one: the last column says what is expected from you.": "Pilihan yang diambil tanpa bertanya. Tinjau satu per satu: kolom terakhir menyebut apa yang diharapkan darimu.","The agent made no decision on its own: every choice was the user's.": "Agent tidak mengambil keputusan sendiri: semua pilihan dari user.","This work adds or changes no database query that needs an index.": "Pekerjaan ini tidak menambah atau mengubah query database yang butuh index.","No tracker task was given for this work. Criteria were derived from the request.": "Tidak ada task tracker untuk pekerjaan ini. Kriteria diturunkan dari permintaan.","No console error and no unexpected 4xx/5xx response during the run.": "Tidak ada error console dan tidak ada response 4xx/5xx yang tidak terduga selama run.","No bug was fixed during this work.": "Tidak ada bug yang diperbaiki dalam pekerjaan ini.","Branch not recorded": "Branch tidak dicatat","none": "tidak ada","no scenario": "tidak ada skenario","Detail:": "Detail:","Environment": "Environment","Date": "Tanggal","Build": "Build","Tester": "Tester","Evidence": "Bukti","scenarios": "skenario","All": "Semua","Positive": "Positive","Negative": "Negative","Edge": "Edge","Failed": "Gagal","E2E Report": "Laporan E2E"};
 const T = (text) => (meta.lang === 'id' && ID[text]) || text;
 const resultsDir = join(out, 'results');
 const scenarios = (existsSync(resultsDir) ? readdirSync(resultsDir) : []).filter((f) => f.endsWith('.json')).sort()
@@ -75,9 +75,22 @@ video{width:100%;border-radius:10px;background:#000;display:block}
 .chapters button{display:flex;gap:8px;width:100%;text-align:left;font:inherit;font-size:13px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 10px;cursor:pointer}
 .chapters button:hover{background:#f1f5f9}.chapters button.now{background:#dbeafe}
 .chapters time{color:var(--mute);font-variant-numeric:tabular-nums}
-.thumb{width:150px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.thumb{width:150px;padding:0;background:none;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block;overflow:hidden}.thumb img{display:block;width:100%}
 .ac{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:5px;padding:0 6px;font-size:12px;margin:0 4px 2px 0;white-space:nowrap}
-dialog{border:0;padding:0;border-radius:10px;max-width:94vw}dialog::backdrop{background:rgba(0,0,0,.7)}dialog img{display:block;max-width:94vw;max-height:90vh}
+.viewer{width:100vw;height:100dvh;max-width:none;max-height:none;padding:16px;border:0;background:none;color:#fff;cursor:zoom-out}
+.viewer::backdrop{background:rgba(0,0,0,.92)}
+.viewer[open]{display:flex;flex-direction:column;align-items:center;gap:12px}
+.viewer header{display:flex;align-items:center;gap:12px;width:100%;max-width:960px}
+.viewer .where{flex:1;min-width:0;font-size:13px;color:#cbd5e1;overflow-wrap:anywhere}.viewer .where b{display:block;font-size:15px;color:#fff}
+.viewer .count{font-size:13px;color:#cbd5e1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.viewer button{flex:none;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.viewer button:hover:not(:disabled){background:#dbeafe}.viewer button:disabled{opacity:.3;cursor:default}.viewer button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.viewer .close{width:40px;height:40px}
+.viewer .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:20px}
+.viewer .stage img{display:block;min-width:0;max-width:calc(100% - 136px);max-height:100%;object-fit:contain;border-radius:8px}
+.viewer dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:960px;max-height:30%;overflow:auto;margin:0;padding:14px 16px;border-radius:10px;background:var(--card);color:var(--ink);cursor:auto}
+.viewer dt{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:2px}.viewer dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:640px){.viewer{padding:12px}.viewer .stage{position:relative}.viewer .stage img{max-width:100%}.viewer .stage button{position:absolute;left:0;width:44px;height:44px}.viewer .stage .next{left:auto;right:0}}
 .empty{color:var(--mute);font-style:italic}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}.player{grid-template-columns:1fr}main{padding:20px 16px 60px}}
 `;
@@ -89,7 +102,7 @@ const stepRow = (s, st) => `<tr>
   <td>${e(st.actual)}</td>
   <td>${badge(st.pass)}</td>
   <td>${e(st.verifiedBy)}</td>
-  <td>${st.screenshot ? `<img class="thumb" loading="lazy" src="${e(mediaUrl(st.screenshot))}" alt="Step ${st.n}: ${e(st.title)}">` : `<span class="empty">${T("none")}</span>`}</td>
+  <td>${st.screenshot ? `<button type="button" class="thumb"><img loading="lazy" src="${e(mediaUrl(st.screenshot))}" alt="${T("Step")} ${st.n}: ${e(st.title)}"></button>` : `<span class="empty">${T("none")}</span>`}</td>
 </tr>`;
 
 const scenarioHtml = (s) => `<article class="card scenario" id="s-${e(s.id)}" data-type="${e(s.type)}" data-failed="${scenarioStatus(s) === false}">
@@ -168,7 +181,11 @@ ${(meta.regressions ?? []).length ? `<div class="tablewrap"><table><thead><tr><t
 ${meta.regressions.map((r) => `<tr><td>${e(r.title)}</td><td>${e(r.trigger)}</td><td>${e(r.symptom)}</td><td>${e(r.rootCause)}</td><td>${e(r.expected)}</td><td>${r.scenario ? `<a href="#s-${e(r.scenario)}">${e(r.scenario)}</a>` : ''}</td></tr>`).join('')}</tbody></table></div>`
   : `<p class="empty">${T("No bug was fixed during this work.")}</p>`}
 </main></div>
-<dialog id="zoom"><img alt=""></dialog>
+<dialog id="viewer" class="viewer" aria-label="${T("Screenshot")}">
+  <header><div class="where" aria-live="polite"><b></b><span></span></div><span class="result"></span><span class="count"></span><button type="button" class="close" aria-label="${T("Close")}" title="${T("Close")}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8"/></svg></button></header>
+  <div class="stage"><button type="button" class="prev" aria-label="${T("Previous screenshot")}" title="${T("Previous screenshot")}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button><img alt=""><button type="button" class="next" autofocus aria-label="${T("Next screenshot")}" title="${T("Next screenshot")}"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button></div>
+  <dl><div><dt>${T("Expected")}</dt><dd class="expected"></dd></div><div><dt>${T("Actual")}</dt><dd class="actual"></dd></div></dl>
+</dialog>
 <script>
 document.querySelectorAll('.scenario').forEach((sc) => {
   const video = sc.querySelector('video'); if (!video) return; const buttons = [...sc.querySelectorAll('.chapters button')];
@@ -186,9 +203,34 @@ document.querySelectorAll('.filters button').forEach((btn) => btn.addEventListen
   const f = btn.dataset.filter;
   document.querySelectorAll('.scenario').forEach((sc) => { sc.hidden = !(f === 'all' || (f === 'failed' ? sc.dataset.failed === 'true' : sc.dataset.type === f)); });
 }));
-const zoom = document.getElementById('zoom');
-document.querySelectorAll('.thumb').forEach((img) => img.addEventListener('click', () => { zoom.querySelector('img').src = img.src; zoom.showModal(); }));
-zoom.addEventListener('click', () => zoom.close());
+const viewer = document.getElementById('viewer');
+const part = (selector) => viewer.querySelector(selector);
+let current = null;
+// Scenarios hidden by the filter are left out of prev and next.
+const shownThumbs = () => [...document.querySelectorAll('.scenario:not([hidden]) .thumb')];
+const show = (thumb) => {
+  const thumbs = shownThumbs(), index = thumbs.indexOf(thumb), cells = thumb.closest('tr').cells, img = thumb.querySelector('img');
+  current = thumb;
+  part('.stage img').src = img.src; part('.stage img').alt = img.alt;
+  part('.where b').textContent = img.alt;
+  part('.where span').textContent = thumb.closest('.scenario').querySelector('h3').textContent;
+  part('.result').innerHTML = cells[4].innerHTML;
+  part('.expected').textContent = cells[2].textContent; part('.actual').textContent = cells[3].textContent;
+  part('.count').textContent = (index + 1) + ' / ' + thumbs.length;
+  part('.prev').disabled = index <= 0; part('.next').disabled = index >= thumbs.length - 1;
+  if (!viewer.open) viewer.showModal();
+};
+const move = (offset) => { const thumbs = shownThumbs(), target = thumbs[thumbs.indexOf(current) + offset]; if (target) show(target); };
+document.querySelectorAll('.thumb').forEach((thumb) => thumb.addEventListener('click', () => show(thumb)));
+part('.prev').addEventListener('click', () => move(-1));
+part('.next').addEventListener('click', () => move(1));
+// Anything except the arrows and the result text closes the viewer.
+viewer.addEventListener('click', (event) => { if (!event.target.closest('.prev, .next, dl')) viewer.close(); });
+viewer.addEventListener('close', () => current.focus());
+viewer.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowLeft') move(-1);
+  if (event.key === 'ArrowRight') move(1);
+});
 </script></body></html>`;
 
 writeFileSync(join(out, 'index.html'), html);
