@@ -314,7 +314,7 @@ Guessing feels fast and never is: a wrong guess spawns fix-guesses. One check co
 - English code, comments, git history (Code Work Rules #6)
 - Build, type check, lint, and existing tests passing
 - DevTools smoke test for anything user-visible
-- GitHub account and protected branch rules, and no commit, push, or PR that the user did not ask for in this session (Code Work Rules #2)
+- GitHub account and protected branch rules; no push or PR the user did not ask for in this session, commits only as Code Work Rules #2 allows
 - New migrations with up and down, the down actually tried
 - Permissions decided for new endpoints
 - New env keys added to the example env file
@@ -346,7 +346,7 @@ When a development task reaches "code written and verified", **before commit or 
 2. **Security audit**: run the `agent-security` subagent on the change and the paths it runs through
 3. Neither
 
-Run exactly what was picked, as separate runs (a security step folded into a code review gets skipped without a trace). Both run only when picked: each one re-reads the diff and its surroundings, so running them unasked after every change is a large steady token cost. Asking is mandatory, auto mode included only if the user is reachable; in an unattended run, skip both and say so in the report. A project rule that makes either one mandatory wins.
+Run exactly what was picked, as separate runs (a security step folded into a code review gets skipped without a trace). Both run only when picked: each one re-reads the diff and its surroundings, so running them unasked after every change is a large steady token cost. Asking is mandatory in an interactive session; in auto mode or `/goal`, do not ask: skip both and say so in the report. A project rule that makes either one mandatory wins.
 
 Still applies without the agent:
 - **Watch security while reading the diff:** untrusted input used as is, string-built queries, hardcoded secrets, missing server-side permission checks, loose CORS
@@ -357,15 +357,15 @@ Still applies without the agent:
 
 ## 2. Git: nothing leaves your hands without being told, and never to a protected branch
 
-### Commit, push, PR: only when told in this session
+### Commit, push, PR: ask in an interactive session, auto-commit in auto mode
 
-- **Never run `git commit`, `git push`, or open, merge, or tag a PR unless the user told you to in the current session.** Finished work is not an instruction. Neither is auto mode, `/goal`, a plan step that says "commit", what you did in an earlier session, or a memory note saying "always commit" or "always push". Memory may tell you the preferred format and the user's usual choice; it never carries the permission. **Every new session starts with no permission.**
-- **When the work is finished** (a task, a `/goal`, an auto mode run): leave the changes uncommitted, show what would be committed (branch, files, a commit message in the repo's format), then ask once with the question tool. Options, in the user's language and in this order: **1. Commit only (Recommended)**, nothing is pushed · **2. Commit, push, and open a PR** to the repo's dev, staging, or master/main branch, naming only the ones that exist on the remote (`git branch -r`) and following the project's rule on which to target · **3. I'll do it myself**, leaving the changes as they are. In option 2 the push goes to the feature branch, never straight to a protected one.
+- **Never run `git commit`, `git push`, or open, merge, or tag a PR unless the user told you to in the current session, or auto mode or `/goal` is on (last bullet).** Finished work is not an instruction. Neither is a plan step that says "commit", what you did in an earlier session, or a memory note saying "always commit" or "always push". Memory may tell you the preferred format and the user's usual choice; it never carries the permission. **Every new session starts with no permission.**
+- **When the work is finished** in an interactive session: leave the changes uncommitted, show what would be committed (branch, files, a commit message in the repo's format), then ask once with the question tool. Options, in the user's language and in this order: **1. Commit only (Recommended)**, nothing is pushed · **2. Commit, push, and open a PR** to the repo's dev, staging, or master/main branch, naming only the ones that exist on the remote (`git branch -r`) and following the project's rule on which to target · **3. I'll do it myself**, leaving the changes as they are. In option 2 the push goes to the feature branch, never straight to a protected one.
 - The answer covers that change set only. More work later in the session: ask again, unless the user said to commit automatically for the rest of the session.
 - **The user agrees to automatic commits: save that to memory**, with its scope (commit only or also push, which repo). In a later session that memory makes their choice the recommended option in the first end-of-work question; it takes effect for the session only after they confirm it there.
 - Ask it after the code review and security question (rule 1), so nothing is committed before review.
 - **Every push is scanned for malware first.** Global git hooks (`core.hooksPath` → `__CONFIG_DIR__/git-hooks`) scan the staged files on every commit and the pushed commits on every push, for people and agents alike, with `__CONFIG_DIR__/hooks/ioc-scan.sh`; a Claude Code hook adds the same check for agent pushes. A hit blocks the commit or push. Never bypass them (`--no-verify`, unsetting `core.hooksPath`); a hit means stop, do not run npm or open the folder in an editor, and report it. Before pulling or checking out a branch you did not write, run the same scan on it. Detail: `__CONFIG_DIR__/docs/git-workflow.md`.
-- Nobody there to answer (unattended run): commit nothing, and say in the report that the changes are uncommitted and on which branch.
+- **Auto mode and `/goal`: commit automatically, never ask** (a question stalls the run while the user is away). Unless the user or the project's `AGENTS.md` says otherwise: commit each verified step on the current branch in the repo's format after the project's required checks; never push, open a PR, or merge. On a protected branch: no commit and no new branch, keep working and say in the report that the changes are uncommitted. List every commit in the report.
 
 ### Protected branches
 
