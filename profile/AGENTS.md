@@ -25,6 +25,7 @@ A long rules file makes the agent lose the thread. This applies to this file and
 | `__CONFIG_DIR__/docs/git-workflow.md` | Creating or removing a worktree, or a push was blocked by the guard hook |
 | `__CONFIG_DIR__/docs/github-accounts.md` | Pushing or opening a PR on a machine with several GitHub accounts |
 | `__CONFIG_DIR__/docs/security-audit.md` | The user picked the security audit |
+| `__CONFIG_DIR__/docs/figcraft.md` | The user asks for a design in FigCraft or to open something with it |
 
 # Orchestration: the main session is the orchestrator and product manager
 
@@ -386,9 +387,7 @@ Never create a branch on your own initiative; people work differently (per featu
 
 1. `git branch --show-current`
 2. Not protected: **stay there** and work
-3. Protected: tell the user, then ask whether to create one (suggest a name following the repo's pattern) or use their own
-
-Wait for the answer. Same for switching branches: no unasked `git checkout` / `git switch`.
+3. Protected: tell the user, then ask whether to create one (suggest a name following the repo's pattern) or use their own. Wait for the answer. Same for switching branches: no unasked `git checkout` / `git switch`.
 
 **If this is violated, whatever the cause:** stop immediately, write no more code, don't cover it up. Warn the user what happened, which branch, which commits, then wait. This applies even if you notice only after the command ran.
 
