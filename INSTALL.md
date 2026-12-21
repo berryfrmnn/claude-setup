@@ -85,6 +85,7 @@ Build the questions from this table. Ask **only the rows whose condition is met*
 | 4 | An agent or skill conflicts by name | **Rename yours, install the package version (Recommended)**: yours becomes `<name>-old`, the package version takes the original name | Keep yours; the package version is not installed |
 | 5 | `~/.codex` exists (Codex is installed) | **Give Codex the same rules (Recommended)**: `~/.codex/AGENTS.md` gets a copy of the package `AGENTS.md`; the lines already in it are kept at the end. Asked again on every update, since a copy does not follow changes | Leave Codex as it is |
 | 6 | `git config --global core.hooksPath` is already set to another folder | **Use the package git hooks (Recommended)**: `core.hooksPath` points to `<profile>/git-hooks`, so every push is scanned for malware; the old value is written in the report, and its hooks keep running only if they live in each repo's `.git/hooks` | Keep the current hooks folder (pushes are not scanned by git; only agent pushes are) |
+| 7 | Updating: a file from an earlier install of this package differs from the new version (the user edited it, or it is just older) | **Merge automatically (Recommended)**: a 3-way merge keeps your edits and adds the package changes; the old copy is kept as `.bak-<date>`. Agents never read `*.shared`, so a file left unmerged means the new rules are not active | Write the new version as `<file>.shared` and merge by hand |
 
 The question tool holds four questions: if more than four apply, ask the rest in a second call right after. Name the file or agent in the question itself, so it can be answered without reading earlier chat. If the user picks a new profile in question 1, ask for its name as a follow-up, then do the section "Separate profile" at the end of this document.
 
@@ -95,9 +96,10 @@ The question tool holds four questions: if more than four apply, ask the rest in
 ```bash
 bash install.sh                    # into ~/.claude
 # or: bash install.sh ~/.claude-<name>   only if the user picked a new profile
+# question 7 answered "by hand": CLAUDE_SETUP_MERGE=shared bash install.sh
 ```
 
-The installer copies `AGENTS.md`, `CLAUDE.md` (pointer), `docs/` (rule detail), `settings.json`, the statusline, `agents/`, `skills/`, `hooks/`, `templates/`, and `e2e/`, replaces the `__CONFIG_DIR__` token with the real path, then **installs the seven plugins**, clones the `generate-icons` skill, and installs the `playwright` package for the E2E recorder. A file that does not exist yet is installed directly. A file that exists with different content is written as `<file>.shared`. The report at the end of the output is the work list for Step 4.
+The installer copies `AGENTS.md`, `CLAUDE.md` (pointer), `docs/` (rule detail), `settings.json`, the statusline, `agents/`, `skills/`, `hooks/`, `templates/`, and `e2e/`, replaces the `__CONFIG_DIR__` token with the real path, then **installs the seven plugins**, clones the `generate-icons` skill, and installs the `playwright` package for the E2E recorder. A file that does not exist yet is installed directly. A file the user owns that exists with different content is **3-way merged** by default: the common base is the package version installed last time (kept in `<profile>/.claude-setup-base/`), or, on a first update, the version in this repo's git history closest to the user's file. The user's edits stay, the package changes are added, the old copy is kept as `.bak-<date>`. Only when the user's edits and the package change the same lines (or no base exists) is the new version written as `<file>.shared`. Run by hand in a terminal, the installer asks this once (question 7); run by an agent, there is no terminal, so it merges unless `CLAUDE_SETUP_MERGE=shared` is set. The report at the end of the output is the work list for Step 4.
 
 ## Step 4: merge the conflicts, following the Step 2 answers
 
@@ -105,6 +107,8 @@ Do this without asking again. Back up every user file you are about to change fi
 
 | File | How to merge |
 |---|---|
+| Listed under "Merged" in the installer output | Nothing to do. Read the diff against its `.bak-<date>` once to confirm no personal rule was lost. |
+| `AGENTS.md`, `CLAUDE.md` left as `.shared` on an **update** | Merge by hand line by line: keep every personal line, take every package change, and on a line both changed, keep the package wording plus the personal intent. Never leave the rules in `.shared`: agents do not read it. |
 | `AGENTS.md`, `CLAUDE.md` | Answer "Merge": `AGENTS.md` holds the package rules in full, then the user's old rules (from their old `CLAUDE.md` and `AGENTS.md`) are appended under a section `# Personal rules (from the previous setup)`, opened by one sentence: when they conflict with the rules above, the personal rules win. Drop personal rules that say exactly the same as a package rule. `CLAUDE.md` is replaced by the pointer from the package (`@AGENTS.md` and `@RTK.md`). Answer "Keep": leave the user's files, delete the `.shared` ones, and note in the report that the package standard is not active. |
 | `settings.json` | Then apply safety rules 4 and 5 (auto-compact at most 500k, no Remote Control at startup). Merge per key. Keys missing from the user's file are added. `enabledPlugins` and `extraKnownMarketplaces` are merged (the user's stay, the package's are added). The user's `model`, `permissions`, and `theme` are kept. `statusLine` and `hooks`: follow the answer to question 3. For "Replace", `statusLine` uses the package version and the package hook entries are **added** to the `hooks.PreToolUse` array; the user's old hooks are not removed. |
 | `settings.local.json` | Merge the `permissions.allow` arrays, drop duplicates. |

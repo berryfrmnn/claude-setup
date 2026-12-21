@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Claude Code setup installer. Runs on macOS, Linux, WSL, and Windows (Git Bash).
 #
-# It never deletes or overwrites a file you own. When a target file already exists with different
-# content, the new version is written next to it as "<file>.shared" for a manual merge.
+# It never deletes a file you own. When a file you own differs from the package, it asks once and by
+# default 3-way merges it (your edits stay, a .bak copy is kept); only overlapping edits fall back to
+# "<file>.shared" for a manual merge.
 #
 # Usage:
 #   bash install.sh                 -> install into ~/.claude (main profile)
 #   bash install.sh ~/.claude-work  -> install into a separate profile (any name)
+#   CLAUDE_SETUP_MERGE=shared bash install.sh  -> skip the question: merge (default) or shared
 
 set -euo pipefail
 
@@ -50,9 +52,74 @@ esac
 INSTALLED=()
 CONFLICTS=()
 REPLACED=()
+MERGED=()
 STAMP="$(date +%Y%m%d)"
+REPO_ROOT="$(dirname "$SRC")"
+# The package version last installed, kept as the common base for a 3-way merge on the next update.
+BASE_DIR="$TARGET/.claude-setup-base"
+# merge | shared. Agents never read *.shared, so merge is the default; asked once on the first conflict.
+MERGE_MODE="${CLAUDE_SETUP_MERGE:-}"
 
 mkdir -p "$TARGET"
+
+rewrite_tokens() { sed -e "s|__CONFIG_DIR__|$WRITE_DIR|g" -e "s|__CONFIG_JSON__|$WRITE_JSON|g"; }
+
+ask_merge_mode() {
+  [ -n "$MERGE_MODE" ] && return 0
+  MERGE_MODE=merge
+  local answer=1
+  echo "Some of your files differ from this package (you edited them, or this is an update)."
+  echo "  1) Merge now: your edits stay, package changes are added, the old copy is kept as .bak (Recommended)"
+  echo "  2) Write the package version as <file>.shared and merge by hand (agents do NOT read .shared files)"
+  printf "Choose [1]: "
+  read -r answer < /dev/tty 2>/dev/null || answer=1
+  echo
+  [ "$answer" = "2" ] && MERGE_MODE=shared
+  return 0
+}
+
+# find_base <src> <dst> <rewrite> <out>: the saved base, else the git version of <src> closest to <dst>.
+find_base() {
+  local rel="${1#"$REPO_ROOT/"}" saved="$BASE_DIR/${2#"$TARGET/"}" best_lines=999999 commit lines try
+  if [ -f "$saved" ]; then cat "$saved" > "$4"; return 0; fi
+  [ -d "$REPO_ROOT/.git" ] && command -v git >/dev/null 2>&1 || return 1
+  try="$(mktemp)"
+  for commit in $(git -C "$REPO_ROOT" log --format=%h -n 40 -- "$rel"); do
+    git -C "$REPO_ROOT" show "$commit:$rel" > "$try" 2>/dev/null || continue
+    if [ "$3" = "rewrite" ]; then rewrite_tokens < "$try" > "$try.r" && mv "$try.r" "$try"; fi
+    lines="$(diff "$try" "$2" | grep -c '^[<>]' || true)"
+    if [ "$lines" -lt "$best_lines" ]; then best_lines="$lines"; cat "$try" > "$4"; fi
+  done
+  rm -f "$try"
+  [ "$best_lines" -lt 999999 ]
+}
+
+# A line both sides added in different places ends up twice; treat that as a conflict.
+duplicates() { grep -v '^[[:space:]]*$' "$1" | sort | uniq -d; }
+new_duplicates() { [ -n "$(comm -23 <(duplicates "$1") <(cat <(duplicates "$2") <(duplicates "$3") | sort -u))" ]; }
+
+# merge_into <new> <dst> <src> <rewrite>: 3-way merge. 0 merged, 2 already holds the package changes,
+# 1 failed (overlapping edits, no base, or broken JSON).
+merge_into() {
+  local base merged ok=1
+  base="$(mktemp)"; merged="$(mktemp)"
+  if find_base "$3" "$2" "$4" "$base"; then
+    cat "$2" > "$merged"
+    if git merge-file -q "$merged" "$base" "$1" 2>/dev/null && ! new_duplicates "$merged" "$2" "$1"; then
+      case "$2" in *.json) jq empty "$merged" >/dev/null 2>&1 && ok=0 ;; *) ok=0 ;; esac
+    fi
+  fi
+  if [ "$ok" -eq 0 ] && cmp -s "$merged" "$2"; then
+    ok=2
+  elif [ "$ok" -eq 0 ]; then
+    cp -p "$2" "$2.bak-$STAMP"
+    cat "$merged" > "$2"
+  fi
+  rm -f "$base" "$merged"
+  return "$ok"
+}
+
+save_base() { mkdir -p "$(dirname "$BASE_DIR/${2#"$TARGET/"}")"; cat "$1" > "$BASE_DIR/${2#"$TARGET/"}"; }
 
 # place <source-file> <target-file> [rewrite] [owned]
 # owned: docs, templates, e2e belong to the package, so a changed copy is backed up and replaced, never merged.
@@ -62,29 +129,37 @@ place() {
 
   tmp="$(mktemp)"
   if [ "$rewrite" = "rewrite" ]; then
-    sed -e "s|__CONFIG_DIR__|$WRITE_DIR|g" -e "s|__CONFIG_JSON__|$WRITE_JSON|g" "$src" > "$tmp"
+    rewrite_tokens < "$src" > "$tmp"
   else
     cat "$src" > "$tmp"
   fi
 
-  if [ -e "$dst" ]; then
-    if cmp -s "$tmp" "$dst"; then
-      rm -f "$tmp"
-      return 0                      # identical, nothing to do
-    fi
-    if [ "$owned" = "owned" ]; then
-      cp -p "$dst" "$dst.bak-$STAMP"
-      cat "$tmp" > "$dst"
-      REPLACED+=("$dst")
+  if [ ! -e "$dst" ]; then
+    cat "$tmp" > "$dst"
+    INSTALLED+=("$dst")
+  elif cmp -s "$tmp" "$dst"; then
+    :                               # identical, nothing to do
+  elif [ "$owned" = "owned" ]; then
+    cp -p "$dst" "$dst.bak-$STAMP"
+    cat "$tmp" > "$dst"
+    REPLACED+=("$dst")
+  else
+    ask_merge_mode
+    local result=1
+    if [ "$MERGE_MODE" = "merge" ]; then result=0; merge_into "$tmp" "$dst" "$src" "$rewrite" || result=$?; fi
+    if [ "$result" -eq 0 ]; then
+      MERGED+=("$dst")
+    elif [ "$result" -eq 2 ]; then
+      :                             # already merged on an earlier run
     else
       cat "$tmp" > "$dst.shared"
       CONFLICTS+=("$dst")
+      rm -f "$tmp"
+      return 0                      # base stays at the old version until this file is merged
     fi
-  else
-    cat "$tmp" > "$dst"
-    INSTALLED+=("$dst")
   fi
-  rm -f "$tmp"
+  [ "$owned" = "owned" ] || save_base "$tmp" "$dst"
+  rm -f "$tmp" "$dst.shared"        # a .shared left by an earlier run is stale now
 }
 
 echo "Installing into: $TARGET  (platform: $PLATFORM)"
@@ -151,11 +226,17 @@ if [ ${#REPLACED[@]} -gt 0 ]; then
   echo "Updated to the package version (${#REPLACED[@]} files in docs/, templates/, e2e/; the old copy is <file>.bak-$STAMP)."
   echo
 fi
-echo "Need a manual merge (${#CONFLICTS[@]} files, the new version is in *.shared):"
+if [ ${#MERGED[@]} -gt 0 ]; then
+  echo "Merged (${#MERGED[@]} files: your edits kept, package changes added; the old copy is <file>.bak-$STAMP):"
+  for m in "${MERGED[@]}"; do echo "  $m"; done
+  echo
+fi
+echo "Need a manual merge (${#CONFLICTS[@]} files, the new version is in *.shared; agents do not read it until merged):"
 if [ "${#CONFLICTS[@]}" -eq 0 ]; then
   echo "  (no conflicts)"
 else
   for c in "${CONFLICTS[@]}"; do echo "  $c  ->  $c.shared"; done
+  echo "  Your edits and the package change the same lines there. Ask Claude: \"merge every *.shared into its file\"."
 fi
 echo
 
