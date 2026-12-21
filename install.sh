@@ -62,6 +62,9 @@ MERGE_MODE="${CLAUDE_SETUP_MERGE:-}"
 
 mkdir -p "$TARGET"
 
+# Never overwrites an existing backup, so a second run on the same day keeps the original.
+backup() { [ -e "$1.bak-$STAMP" ] || cp -p "$1" "$1.bak-$STAMP"; }
+
 rewrite_tokens() { sed -e "s|__CONFIG_DIR__|$WRITE_DIR|g" -e "s|__CONFIG_JSON__|$WRITE_JSON|g"; }
 
 ask_merge_mode() {
@@ -79,6 +82,8 @@ ask_merge_mode() {
 }
 
 # find_base <src> <dst> <rewrite> <out>: the saved base, else the git version of <src> closest to <dst>.
+# A git version counts only if <dst> plausibly came from it (at most half its lines changed); a user's own
+# unrelated file has no base, so it goes to .shared instead of being silently "already merged".
 find_base() {
   local rel="${1#"$REPO_ROOT/"}" saved="$BASE_DIR/${2#"$TARGET/"}" best_lines=999999 commit lines try
   if [ -f "$saved" ]; then cat "$saved" > "$4"; return 0; fi
@@ -88,7 +93,7 @@ find_base() {
     git -C "$REPO_ROOT" show "$commit:$rel" > "$try" 2>/dev/null || continue
     if [ "$3" = "rewrite" ]; then rewrite_tokens < "$try" > "$try.r" && mv "$try.r" "$try"; fi
     lines="$(diff "$try" "$2" | grep -c '^[<>]' || true)"
-    if [ "$lines" -lt "$best_lines" ]; then best_lines="$lines"; cat "$try" > "$4"; fi
+    if [ "$lines" -lt "$best_lines" ] && [ $((lines * 2)) -le "$(wc -l < "$try")" ]; then best_lines="$lines"; cat "$try" > "$4"; fi
   done
   rm -f "$try"
   [ "$best_lines" -lt 999999 ]
@@ -112,7 +117,7 @@ merge_into() {
   if [ "$ok" -eq 0 ] && cmp -s "$merged" "$2"; then
     ok=2
   elif [ "$ok" -eq 0 ]; then
-    cp -p "$2" "$2.bak-$STAMP"
+    backup "$2"
     cat "$merged" > "$2"
   fi
   rm -f "$base" "$merged"
@@ -140,7 +145,7 @@ place() {
   elif cmp -s "$tmp" "$dst"; then
     :                               # identical, nothing to do
   elif [ "$owned" = "owned" ]; then
-    cp -p "$dst" "$dst.bak-$STAMP"
+    backup "$dst"
     cat "$tmp" > "$dst"
     REPLACED+=("$dst")
   else
@@ -152,6 +157,7 @@ place() {
     elif [ "$result" -eq 2 ]; then
       :                             # already merged on an earlier run
     else
+      backup "$dst"                  # the merge from .shared happens later, by hand or by an agent
       cat "$tmp" > "$dst.shared"
       CONFLICTS+=("$dst")
       rm -f "$tmp"
@@ -231,12 +237,13 @@ if [ ${#MERGED[@]} -gt 0 ]; then
   for m in "${MERGED[@]}"; do echo "  $m"; done
   echo
 fi
-echo "Need a manual merge (${#CONFLICTS[@]} files, the new version is in *.shared; agents do not read it until merged):"
+echo "Need a manual merge (${#CONFLICTS[@]} files, the new version is in *.shared; agents do not read it until merged; your file is backed up as <file>.bak-$STAMP):"
 if [ "${#CONFLICTS[@]}" -eq 0 ]; then
   echo "  (no conflicts)"
 else
   for c in "${CONFLICTS[@]}"; do echo "  $c  ->  $c.shared"; done
-  echo "  Your edits and the package change the same lines there. Ask Claude: \"merge every *.shared into its file\"."
+  echo "  Either your edits and the package change the same lines, or the file is your own (not from this package)."
+  echo "  Ask Claude: \"merge every *.shared into its file following INSTALL.md Step 4\"."
 fi
 echo
 

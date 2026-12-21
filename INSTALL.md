@@ -99,11 +99,25 @@ bash install.sh                    # into ~/.claude
 # question 7 answered "by hand": CLAUDE_SETUP_MERGE=shared bash install.sh
 ```
 
-The installer copies `AGENTS.md`, `CLAUDE.md` (pointer), `docs/` (rule detail), `settings.json`, the statusline, `agents/`, `skills/`, `hooks/`, `templates/`, and `e2e/`, replaces the `__CONFIG_DIR__` token with the real path, then **installs the seven plugins**, clones the `generate-icons` skill, and installs the `playwright` package for the E2E recorder. A file that does not exist yet is installed directly. A file the user owns that exists with different content is **3-way merged** by default: the common base is the package version installed last time (kept in `<profile>/.claude-setup-base/`), or, on a first update, the version in this repo's git history closest to the user's file. The user's edits stay, the package changes are added, the old copy is kept as `.bak-<date>`. Only when the user's edits and the package change the same lines (or no base exists) is the new version written as `<file>.shared`. Run by hand in a terminal, the installer asks this once (question 7); run by an agent, there is no terminal, so it merges unless `CLAUDE_SETUP_MERGE=shared` is set. The report at the end of the output is the work list for Step 4.
+The installer copies `AGENTS.md`, `CLAUDE.md` (pointer), `docs/` (rule detail), `settings.json`, the statusline, `agents/`, `skills/`, `hooks/`, `templates/`, and `e2e/`, replaces the `__CONFIG_DIR__` token with the real path, then **installs the seven plugins**, clones the `generate-icons` skill, and installs the `playwright` package for the E2E recorder. A file that does not exist yet is installed directly. A file the user owns that exists with different content is **3-way merged** by default: the common base is the package version installed last time (kept in `<profile>/.claude-setup-base/`), or, on a first update, the version in this repo's git history closest to the user's file. The user's edits stay, the package changes are added, the old copy is kept as `.bak-<date>`. Only when the user's edits and the package change the same lines, or the file is the user's own and not from this package (no common base, for example their own `CLAUDE.md` from before), is the new version written as `<file>.shared`; Step 4 merges it. Run by hand in a terminal, the installer asks this once (question 7); run by an agent, there is no terminal, so it merges unless `CLAUDE_SETUP_MERGE=shared` is set. The report at the end of the output is the work list for Step 4.
 
 ## Step 4: merge the conflicts, following the Step 2 answers
 
-Do this without asking again. Back up every user file you are about to change first (`cp file file.bak-<YYYYMMDD>`).
+Do this without asking again.
+
+**Back up `CLAUDE.md` and `AGENTS.md` before touching them (MANDATORY, no exceptions).** They hold the user's own rules and are the files most likely to lose something in a merge. The installer already backs up every file it leaves as `.shared`; check that, and make any missing backup yourself. Never overwrite an existing backup:
+
+```bash
+P=~/.claude   # or the separate profile folder
+for f in CLAUDE.md AGENTS.md; do
+  [ -f "$P/$f" ] || continue
+  b="$P/$f.bak-$(date +%Y%m%d)"
+  [ -e "$b" ] || cp -p "$P/$f" "$b"
+  cmp -s "$P/$f" "$b" && echo "backup OK: $b" || echo "CHECK: $b differs from $f (made earlier today?)"
+done
+```
+
+Every existing file must print `backup OK`, or a `CHECK` line whose backup holds the user's original rules (read it). Without a confirmed backup, do not merge: stop and report. Name each backup in the final report. Every other user file you change gets the same `.bak-<YYYYMMDD>` copy first.
 
 | File | How to merge |
 |---|---|
