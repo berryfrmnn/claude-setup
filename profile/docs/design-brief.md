@@ -29,9 +29,9 @@ Required contents (drop one only when it truly does not apply, and say why in th
 7. **System and actor map:** high-level plan picture, no paths or line numbers (those belong in `docs/maps/`)
 8. **Mockups:** real HTML/CSS for every screen that changes, with its states (empty, loading, error, success)
 9. **Negative scenarios:** edge case table with expected behavior
-10. **Open questions and next steps:** every question that needs an answer is an interactive control, see "Open questions the reader can answer" below
-11. **Decisions the agent made:** every choice taken without asking the user (mandatory under `/goal` and auto mode, and whenever there is one): the decision, why, the alternative rejected, how to reverse it. In the template each one is a control the reader answers with "Agree" or "Change", feeding the same copyable prompt
-12. **Decision and change history:** every decision and every change to the brief, with date and who decided. Never optional, updated in the same edit as the change
+10. **Answered questions and next steps:** a record of every question asked in the CLI and the answer chosen, see "Questions are asked in the CLI" below
+11. **Decisions the agent made:** every choice taken without asking the user (mandatory under `/goal` and auto mode, and whenever there is one): the decision, why, the alternative rejected, how to reverse it. A read-only table; the user reverses one by naming its ID in the chat
+12. **Decision and change history:** every decision and every change to the brief, with date and who decided. Never optional, updated in the same edit as the change. Includes the table **Different after the build**: planned, built, why, who decided
 
 The header always shows status, date, owner, tasks, and the **branch** the feature lives on.
 
@@ -62,24 +62,27 @@ Skeleton of the template, for harnesses that cannot open the file:
 <section id="actors">     system and actor map</section>
 <section id="mockups">    .phone / .desktop frames with real HTML/CSS, one per state</section>
 <section id="negative">   table: # | scenario | trigger | expected behavior</section>
-<section id="next">       interactive questions + generated prompt with a copy button, next steps</section>
-<section id="history">    table: date | decision or change | decided by</section>
+<section id="next">       table: ID | question | options offered | answer chosen | decided by; agent decisions; next steps</section>
+<section id="history">    table: date | decision or change | decided by; table: planned | built | why | decided by</section>
 <!-- when relevant: #api contract table, #states stateDiagram-v2, #permissions matrix, #rollout -->
 ```
 
-## Open questions the reader can answer
+## Questions are asked in the CLI, the brief records the answers
 
-A question buried in a paragraph gets no answer. In the brief, every open question is a control the reader can use, and the page turns the answers into one prompt to paste back into the agent.
+A question that sits in the brief makes the user leave the terminal, answer on a page, and paste the result back. Ask it where the user already is.
 
-| Kind of question | Control |
-|---|---|
-| Pick one of several options | Radio buttons, the recommended option first, pre-selected, labelled "(Recommended)" |
-| Pick any number | Checkboxes, recommended ones pre-ticked |
-| Yes or no, approve or not | One checkbox, or two radios when "no" needs to be explicit |
-| A value or an explanation | Free-text field with a placeholder showing the expected shape |
+1. **Before writing the brief:** ask every open decision with the question tool (`AskUserQuestion`), recommended option first and labelled "(Recommended)", each option with its consequence in one sentence. The tool takes up to 4 questions per call: group related ones, and make another call for the rest. No such tool: a short numbered list in the chat, then wait.
+2. **A question that appears while writing:** ask it then, in the CLI. Do not park it in the brief.
+3. **A question about a mockup or diagram:** open the brief in the browser first, then ask in the CLI.
+4. **Approval is the last question:** "Approved, start the build (Recommended)" or "Revise first".
+5. **Record each answer in the same turn:** a row in section 10 (question, options offered, answer, who, date), and update the sections the answer changes. An architecture fork also gets its card in section 3.
 
-Every question also gets an optional note field. Under the questions sits a read-only box holding the generated prompt (question ID, question, answer, note) and a **Copy prompt** button. The prompt updates as the reader answers. The template implements this with `data-q` blocks and a small script: copy that block, do not rewrite it.
+The user cannot answer because someone else decides (PM, infra): record the row as **Waiting for <who>**, name it in the chat message, and ask again before building the part that depends on it.
 
-Before reporting the brief done, open it, press Copy prompt once, and confirm the button turns to "Copied". No button means the block was rewritten: copy it back from the template.
+**Auto mode and `/goal`:** no questions. Decide, record it under "Decisions the agent made", and list the ones worth reviewing with their IDs in the final chat message. The status chip and the OK row say **"Auto mode, not reviewed by the user"**, never approved, until the user approves.
 
-After writing the brief, tell the user: answer in the page, press Copy prompt, paste here.
+### After the build
+
+Compare the result with the brief. Every difference gets a row in **Different after the build** (planned, built, why, who decided), and the section it affects is corrected. No difference: the table says so. In an interactive session, a difference that changes scope, behavior or data is asked in the CLI **before** it is built, not explained afterwards.
+
+An old brief that still has the answer form and Copy prompt button: when you update it, replace the form with the recorded answers.

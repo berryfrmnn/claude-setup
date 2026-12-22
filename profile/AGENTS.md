@@ -187,7 +187,7 @@ Agents that start by grepping keywords edit unused templates, use `id` where the
 | **Feature Map (`docs/maps/<feature>.md`)** | Before touching existing code | Where it lives now |
 | E2E report (`docs/reports/<FEATURE>/index.html`) | After implementation | Is it proven to work |
 
-A brief is a plan and may drift harmlessly. A map is a claim about today's code: when wrong, the next person edits the wrong place confidently. The "system and actor map" in a design brief is a plan picture, **not** a Feature Map (no paths or line numbers there).
+A brief is a plan: it may differ from the code during the build, and the differences are recorded in it when the build ends. A map is a claim about today's code: when wrong, the next person edits the wrong place confidently. The "system and actor map" in a design brief is a plan picture, **not** a Feature Map (no paths or line numbers there).
 
 ## Reading and writing
 
@@ -222,15 +222,15 @@ Use the harness's multiple-choice question tool (`AskUserQuestion` in Claude Cod
 
 ## Writing the brief
 
-**Before writing a brief, read `__CONFIG_DIR__/docs/design-brief.md`** (brainstorming questions, required contents, template, interactive open questions). The rules that always hold:
+**Before writing a brief, read `__CONFIG_DIR__/docs/design-brief.md`** (brainstorming questions, required contents, template, how answers are recorded). The rules that always hold:
 
 - **Brainstorm first with `superpowers:brainstorming` (MANDATORY).** The `superpowers` plugin is required for this. Missing: say so, install it (`claude plugin install superpowers@claude-plugins-official`), then continue.
-- **Always the template, whatever the repo already has (MANDATORY).** Every new brief is a copy of `__CONFIG_DIR__/templates/design-brief.html`. Briefs already in the repo are **not** a style to copy, however many or recent: they predate the template. Only the user changes this: an explicit request in the session, or a template the project's `AGENTS.md` names by path.
-- **Updating an old brief** that is not on the template: move it onto the template, keeping its content and history.
-- **Proof before reporting done:** the file has `<meta name="generator" content="claude-setup design-brief">` and the template's open-questions block with its **Copy prompt** button (`id="copy-prompt"`), clicked once in the browser to confirm it copies. Either missing means it was not built from the template: redo it.
+- **Always the template, whatever the repo already has (MANDATORY).** Every new brief is a copy of `__CONFIG_DIR__/templates/design-brief.html`. Briefs already in the repo are **not** a style to copy, however many or recent: they predate the template. Only the user changes this: an explicit request in the session, or a template the project's `AGENTS.md` names by path. An old brief you update moves onto the template, keeping its content and history.
+- **Questions are asked in the CLI, never in the brief (MANDATORY).** Every decision the user must make, the brief approval included, goes through the question tool (`AskUserQuestion`) so it is answered on the spot. The brief only documents the chosen answers: no form, no "Copy prompt", no unanswered question left for the user to find there (only exception: a row "Waiting for <who>" when someone else must decide, also named in the chat). Auto mode and `/goal`: do not ask, decide and record.
+- **Proof before reporting done:** the file has `<meta name="generator" content="claude-setup design-brief">` (missing: it was not built from the template, redo it) and every question asked in the CLI has its answer, or its "Waiting for <who>" row, in the brief.
 - HTML at `docs/<feature>/index.html`, **one brief per feature**: every aspect (mobile, desktop, flows) is a section of that one file.
-- Always present: summary, tasks and AC, decisions, flowchart, sequence diagram, ERD, mockups, negative scenarios, open questions, **decision and change history**, and the **branch name** in the header.
-- **Decision and change history is never optional.** Every decision and every change after the first version gets a dated row (what changed, who decided). Update it in the same edit as the change.
+- Always present: summary, tasks and AC, decisions, flowchart, sequence diagram, ERD, mockups, negative scenarios, answered questions, **decision and change history**, and the **branch name** in the header.
+- **Decision and change history is never optional.** Every decision and every change after the first version gets a dated row (what changed, who decided). Update it in the same edit as the change. When the build ends, compare it with the brief and record every difference (planned, built, why).
 - Technical terms stay in English, whatever language the brief is written in.
 
 # Feature E2E Test Report (screenshots, plus video when chosen, in one pass)
