@@ -471,7 +471,7 @@ A non-English name or comment is a review defect, not a style choice; fix it bef
 
 **Technical terms stay in English everywhere**, including headings and table columns of documents written in another language: negative scenario, edge case, flow diagram, sequence diagram, data model, API contract, permission matrix, rollout, rollback, endpoint, branch, deploy, state. Never translate them (not "skenario negatif", "kasus tepi").
 
-**Before committing:** read the diff for non-English names and comments; run the project's language checker if it ships one.
+**Before committing:** read the diff for non-English names and comments, and for any comment or docstring longer than one line (rule 8); run the project's language checker if it ships one.
 
 ## 7. Automated tests are opt-in (default: none)
 
@@ -496,4 +496,4 @@ Some users prefer manual testing. Unit, integration, and E2E tests are **written
 - A comment is **one line**, three at most, and only for what the code cannot say: a non-obvious reason, a trap, a link to the decision.
 - No comment that repeats the code, no banner or section-divider comments, no change history in comments (git has it), no commented-out code.
 - A docstring or doc block only where the language's tooling or a public API needs it, one line of purpose. No parameter-by-parameter block that restates the signature.
-- Code that needs a paragraph to explain: rename or split it instead. Longer reasoning belongs in the design brief or the Feature Map.
+- Code that needs a paragraph to explain: rename or split it instead. Longer reasoning belongs in the design brief or the Feature Map; a script's run instructions go in its `--help` or the PR body. This holds even when the file you copy from has long comments or docstrings.
