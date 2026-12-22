@@ -29,8 +29,8 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 INPUT=$(cat)
-CMD=$(jq -r '.tool_input.command // empty' <<<"$INPUT" 2>/dev/null)
-HOOK_CWD=$(jq -r '.cwd // empty' <<<"$INPUT" 2>/dev/null)
+CMD=$(jq -r '.tool_input.command // empty' <<<"$INPUT" 2>/dev/null | tr -d '\r')
+HOOK_CWD=$(jq -r '.cwd // empty' <<<"$INPUT" 2>/dev/null | tr -d '\r')
 [ -z "$CMD" ] && exit 0
 
 # Fast filter: the vast majority of commands never touch git push at all.

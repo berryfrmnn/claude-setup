@@ -1,0 +1,2 @@
+# Bash scripts break with CRLF, so Windows checkouts keep LF too.
+* text=auto eol=lf
