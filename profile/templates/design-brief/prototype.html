@@ -1,0 +1,184 @@
+<!doctype html>
+<!--
+  PROTOTYPE TEMPLATE
+  Copied together with the design brief (index.html), which shows these screens in frames.
+  1. Replace the "design-system" style with the app's real tokens and component CSS, keeping the real class names.
+  2. Put only what the app does not have yet in the "new-components" style, and list it in section 8.2 of the brief.
+  3. One <section data-state> per screen state. The code (S1, S2...) is the same as the id of that screen in the brief.
+  4. data-go="S2" on any element opens that state. Behaviour that needs more goes in the last script.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="generator" content="claude-setup prototype">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype · Invite Team Members</title>
+
+<style data-shell>
+[hidden]{display:none!important}*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#e8ebf0;color:#1c2430;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.proto-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:10px 16px;background:#1c2430;color:#fff}
+.proto-bar a,.proto-bar button,.proto-bar select{min-height:40px;border:1px solid #55617a;border-radius:8px;padding:0 14px;background:#2b3546;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.proto-bar a{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1c2430;text-decoration:none}
+.proto-bar button[aria-pressed=true]{background:#dbe7ff;color:#1c2430}
+.proto-bar :focus-visible,.code :focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+.proto-bar .name{flex:1;min-width:180px}.proto-bar .name small{display:block;color:#b6c0d0}
+.proto-bar select{max-width:100%;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 14px center;padding-right:40px}.proto-bar .group{display:flex;gap:6px}
+.proto-stage{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
+.proto-stage iframe{width:100%;height:100%;border:0;border-radius:10px;background:#fff;box-shadow:0 6px 20px rgba(15,23,42,.12)}
+.proto-stage.mobile iframe{width:min(375px,100%);height:min(812px,100%)}
+.code{width:min(900px,calc(100vw - 32px));max-height:80dvh;border:0;border-radius:12px;padding:16px}.code::backdrop{background:rgba(0,0,0,.6)}
+.code header{display:flex;gap:8px;align-items:center}.code header b{flex:1}.code button{min-height:40px;padding:0 14px;font:inherit}
+.code pre{overflow:auto;margin:12px 0 0;padding:14px;border-radius:8px;background:#1c2430;color:#e8edf5;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace}
+@media(max-width:640px){.proto-stage{padding:0}.proto-stage iframe,.proto-stage.mobile iframe{width:100%;height:100%;border-radius:0}.proto-bar .group{display:none}}
+</style>
+
+<!-- The app's own tokens and components. Paste them, or link the built CSS: <link data-product rel="stylesheet" href="..."> -->
+<style data-product id="design-system">
+:root{--color-brand:#2563eb;--color-text:#1c2430;--color-muted:#5b6675;--color-border:#c7ced8;--color-danger:#b91c1c;--color-success:#15803d;--color-success-bg:#dcfce7;--radius:8px}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--color-text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.page{max-width:960px;margin:0 auto;padding:20px 16px}
+.page__title{margin:0 0 16px;font-size:22px}
+.field{display:block}.field__label{display:block;margin-bottom:4px;font-size:14px;font-weight:600}
+.input{width:100%;height:44px;border:1px solid var(--color-border);border-radius:var(--radius);padding:0 12px;background:#fff;color:inherit;font:inherit}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b6675' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 12px center;padding-right:36px}
+.input[aria-invalid=true]{border-color:var(--color-danger)}
+.field__error{margin:4px 0 0;color:var(--color-danger);font-size:13px}
+.btn{height:44px;border:0;border-radius:var(--radius);padding:0 18px;background:var(--color-brand);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.btn--text{padding:0 8px;background:none;color:var(--color-brand)}
+.toast{margin:16px 0;border-radius:var(--radius);padding:10px 12px;background:var(--color-success-bg);color:var(--color-success)}
+:focus-visible{outline:3px solid #93b4f8;outline-offset:2px}
+</style>
+
+<!-- New for this feature. Everything here has to be built. -->
+<style data-product id="new-components">
+[hidden]{display:none!important}
+.invite-form{display:grid;gap:14px}
+.invite-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:10px 0;border-bottom:1px solid #e2e6ec}
+.invite-row__email{overflow-wrap:anywhere}.invite-row__meta{grid-row:2;color:var(--color-muted);font-size:13px}
+.invite-empty{padding:48px 0;text-align:center;color:var(--color-muted)}
+@media(min-width:768px){.page{padding:32px 24px}.invite-form{grid-template-columns:minmax(0,1fr) 180px auto;align-items:start}.invite-form .btn{margin-top:25px}}
+</style>
+</head>
+<body>
+
+<header class="proto-bar" data-shell hidden>
+  <a id="back" href="index.html"><span aria-hidden="true">←</span> Back to design brief</a>
+  <div class="name"><b>Invite Team Members</b><small>Prototype with sample data. This bar is not part of the product.</small></div>
+  <select id="state" aria-label="Screen state"></select>
+  <div class="group" role="group" aria-label="Screen size"><button type="button" data-size="desktop">Desktop</button><button type="button" data-size="mobile">Mobile 375</button></div>
+  <button type="button" id="view-code">View code</button>
+</header>
+<main class="proto-stage" data-shell hidden><iframe id="frame" title="Prototype screen"></iframe></main>
+<dialog class="code" data-shell><header><b></b><button type="button" id="copy-code">Copy</button><button type="button" id="close-code">Close</button></header><pre></pre></dialog>
+
+<div data-product hidden>
+<section class="page" data-state="S1" data-title="No invites yet">
+  <h1 class="page__title">Team members</h1>
+  <div class="invite-empty">
+    <p>No invites yet.<br>Invite your first colleague.</p>
+    <button type="button" class="btn" data-go="S2">Invite member</button>
+  </div>
+</section>
+
+<section class="page" data-state="S2" data-title="Invite form">
+  <h1 class="page__title">Team members</h1>
+  <form class="invite-form" novalidate>
+    <label class="field"><span class="field__label">Email</span><input class="input" type="email" name="email" value="colleague@yopmail.com"></label>
+    <label class="field"><span class="field__label">Role</span><select class="input" name="role"><option>Viewer</option><option>Editor</option></select></label>
+    <button class="btn">Send invite</button>
+  </form>
+</section>
+
+<section class="page" data-state="S3" data-title="Invalid email">
+  <h1 class="page__title">Team members</h1>
+  <form class="invite-form" novalidate>
+    <div class="field"><label class="field__label" for="email-error">Email</label><input class="input" type="email" name="email" id="email-error" value="colleague@" aria-invalid="true" aria-describedby="email-help"><p class="field__error" id="email-help">Enter a valid email address.</p></div>
+    <label class="field"><span class="field__label">Role</span><select class="input" name="role"><option>Viewer</option><option>Editor</option></select></label>
+    <button class="btn">Send invite</button>
+  </form>
+</section>
+
+<section class="page" data-state="S4" data-title="Invite sent">
+  <h1 class="page__title">Team members</h1>
+  <button type="button" class="btn" data-go="S2">Invite member</button>
+  <p class="toast" role="status">Invite sent to <span data-value="email">colleague@yopmail.com</span>.</p>
+  <div class="invite-row">
+    <span class="invite-row__email" data-value="email">colleague@yopmail.com</span>
+    <span class="invite-row__meta"><span data-value="role">Viewer</span> · valid for 7 days</span>
+    <button type="button" class="btn btn--text" data-go="S1">Revoke</button>
+  </div>
+</section>
+</div>
+
+<!-- Prototype engine: keep as is. The page without ?embed is the bar, and it loads itself with ?embed as the screen, so media queries see the real width. -->
+<script>
+const embed = new URLSearchParams(location.search).has('embed');
+const screens = [...document.querySelectorAll('section[data-state]')];
+const byCode = (code) => screens.find((screen) => screen.dataset.state === code);
+const stateFromHash = () => (byCode(location.hash.slice(1)) || screens[0]).dataset.state;
+let show;
+document.querySelectorAll(embed ? '[data-shell]' : 'style[data-product],link[data-product]').forEach((node) => node.remove());
+
+if (embed) {
+  document.querySelector('div[data-product]').hidden = false;
+  const source = Object.fromEntries(screens.map((screen) => [screen.dataset.state, screen.outerHTML]));
+  show = (code) => {
+    if (!byCode(code)) return;
+    screens.forEach((screen) => { screen.hidden = screen.dataset.state !== code; });
+    scrollTo(0, 0);
+    parent.postMessage({ state: code, code: source[code] }, '*');
+  };
+  addEventListener('message', (event) => { if (event.source === parent && event.data.show) show(event.data.show); });
+  document.addEventListener('click', (event) => { const target = event.target.closest('[data-go]'); if (target) show(target.dataset.go); });
+  addEventListener('DOMContentLoaded', () => show(stateFromHash()));
+} else {
+  const find = (selector) => document.querySelector(selector);
+  const frame = find('#frame'), select = find('#state'), dialog = find('.code');
+  document.querySelectorAll('.proto-bar,.proto-stage').forEach((node) => { node.hidden = false; });
+  screens.forEach((screen) => select.add(new Option(`${screen.dataset.state} · ${screen.dataset.title}`, screen.dataset.state)));
+  const resize = (size) => {
+    find('.proto-stage').classList.toggle('mobile', size === 'mobile');
+    document.querySelectorAll('[data-size]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.size === size)));
+  };
+  const request = (code) => frame.contentWindow.postMessage({ show: code }, '*');
+  addEventListener('message', (event) => {
+    if (event.source !== frame.contentWindow || !byCode(event.data.state)) return;
+    const { state, code } = event.data;
+    select.value = state;
+    find('#back').href = `index.html#${state}`;
+    // replaceState, so the browser's own Back button also returns to the brief in one step.
+    history.replaceState(null, '', `#${state}`);
+    dialog.querySelector('b').textContent = select.selectedOptions[0].text;
+    dialog.querySelector('pre').textContent = code;
+  });
+  select.addEventListener('change', () => request(select.value));
+  addEventListener('hashchange', () => request(stateFromHash()));
+  document.querySelectorAll('[data-size]').forEach((button) => button.addEventListener('click', () => resize(button.dataset.size)));
+  find('#view-code').addEventListener('click', () => dialog.showModal());
+  find('#close-code').addEventListener('click', () => dialog.close());
+  find('#copy-code').addEventListener('click', async (event) => {
+    await navigator.clipboard.writeText(dialog.querySelector('pre').textContent);
+    event.target.textContent = 'Copied';
+    setTimeout(() => { event.target.textContent = 'Copy'; }, 1500);
+  });
+  resize('desktop');
+  frame.src = `?embed#${stateFromHash()}`;
+}
+</script>
+
+<!-- Behaviour of this feature. Replace it. -->
+<script>
+document.querySelectorAll('.invite-form').forEach((form) => form.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const values = Object.fromEntries(new FormData(form));
+  for (const [name, value] of Object.entries(values)) {
+    document.querySelectorAll(`[name="${name}"]`).forEach((input) => { input.value = value; });
+    document.querySelectorAll(`[data-value="${name}"]`).forEach((node) => { node.textContent = value; });
+  }
+  show(values.email && form.elements.email.validity.valid ? 'S4' : 'S3');
+}));
+</script>
+</body>
+</html>

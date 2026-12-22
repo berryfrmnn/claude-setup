@@ -38,7 +38,7 @@ Claude lists these again at the end of the install.
 | `AGENTS.md` | All global working rules. They live in `AGENTS.md` so other harnesses read them too. Codex gets a copy in `~/.codex/AGENTS.md` if you agree during install (refreshed on each update) |
 | `docs/` | Rule detail (design brief, E2E, Feature Map, verification). `AGENTS.md` stays under 500 lines and says when each document must be read |
 | `CLAUDE.md` | Only a pointer that imports `AGENTS.md`. New rules go in `AGENTS.md`, not here |
-| `templates/design-brief.html` | The standard design brief, filled in as an example: summary, tasks and AC, decisions, flowchart, sequence, ERD, mockups, negative scenarios, and a record of the answers you gave in the CLI. Open it in a browser to see it |
+| `templates/design-brief/` | The standard design brief, filled in as an example. `index.html`: summary, tasks and AC, decisions, flowchart, sequence, ERD, screens, negative scenarios, event tracking, and a record of the answers you gave in the CLI. `prototype.html`: the clickable screens, built from the app's design system, with a button back to the brief. Open `index.html` in a browser to see it |
 | `templates/e2e-report-example/` | An example E2E report with video, chapters, and screenshots |
 | `e2e/` | The E2E recorder (`recorder.mjs`) and the report builder (`build-report.mjs`). One run produces video, screenshots, and a result per step. See `e2e/README.md` |
 | `agents/` | 9 specialist agents: Go, JS, Python, Flutter, UI/UX, design UI review, QA, security, technical writer |
@@ -63,13 +63,13 @@ Claude asks with clickable options at these moments. The recommended option alwa
 | The repo has no `docs/` folder | Create `docs/`? | Yes |
 | A change touches a database query | Record the indexes in `docs/db-index/<feature>.md`? | Yes |
 
-A design brief always starts from `templates/design-brief.html`, so every brief looks the same. Questions are asked in the CLI, where you can answer right away; the brief only records the answers, and what turned out different after the build. An E2E report always covers positive, negative, **and** edge cases, and every scenario is mapped to its task and acceptance criteria (ClickUp, Jira, or Flownest) when there is one.
+A design brief always starts from `templates/design-brief/`, so every brief looks the same. Questions are asked in the CLI, where you can answer right away; the brief only records the answers, and what turned out different after the build. An E2E report always covers positive, negative, **and** edge cases, and every scenario is mapped to its task and acceptance criteria (ClickUp, Jira, or Flownest) when there is one.
 
 Running `/goal` switches on the auto mode rules: the design brief and the E2E report become mandatory, and both list the decisions the agent made on its own so you know what to review.
 
 Code rules that apply as well: readable names (`user`, `users`, `product`, not `u`, `p`), new code files stay under 1000 lines, comments are at most 3 lines (1 preferred), and work is split across subagents in parallel with the main session as orchestrator.
 
-Want to change a template? Ask Claude to edit `templates/design-brief.html` or `e2e/build-report.mjs` in your profile folder. The next brief or report follows.
+Want to change a template? Ask Claude to edit the files in `templates/design-brief/` or `e2e/build-report.mjs` in your profile folder. The next brief or report follows.
 
 ## Three kinds of documents
 

@@ -188,7 +188,7 @@ grep -c "__CONFIG_DIR__\|__CONFIG_JSON__" $C/settings.json $C/statusline-command
 wc -l $C/AGENTS.md      # must be under 500
 grep -c "@AGENTS.md" $C/CLAUDE.md
 grep -c "Feature E2E Test Report" $C/AGENTS.md
-ls $C/templates/design-brief.html $C/templates/e2e-report-example/index.html $C/e2e/recorder.mjs $C/e2e/node_modules/playwright/package.json
+ls $C/templates/design-brief/index.html $C/templates/design-brief/prototype.html $C/templates/e2e-report-example/index.html $C/e2e/recorder.mjs $C/e2e/node_modules/playwright/package.json
 find $C -name '*.shared' -not -path '*/projects/*' | wc -l
 rtk --version && claude plugin list
 ```

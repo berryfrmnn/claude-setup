@@ -27,7 +27,7 @@ Required contents (drop one only when it truly does not apply, and say why in th
 5. **Sequence diagram:** Mermaid `sequenceDiagram` when more than one system or actor exchanges calls
 6. **Data model (ERD):** Mermaid `erDiagram` when data is added or changed; new fields marked
 7. **System and actor map:** high-level plan picture, no paths or line numbers (those belong in `docs/maps/`)
-8. **Mockups:** real HTML/CSS for every screen that changes, with its states (empty, loading, error, success)
+8. **Screens and prototype:** every screen that changes, with its states (empty, loading, error, success), on desktop and mobile, plus the component table. See "The prototype" below
 9. **Negative scenarios:** edge case table with expected behavior
 10. **Answered questions and next steps:** a record of every question asked in the CLI and the answer chosen, see "Questions are asked in the CLI" below
 11. **Decisions the agent made:** every choice taken without asking the user (mandatory under `/goal` and auto mode, and whenever there is one): the decision, why, the alternative rejected, how to reverse it. A read-only table; the user reverses one by naming its ID in the chat
@@ -35,18 +35,31 @@ Required contents (drop one only when it truly does not apply, and say why in th
 
 The header always shows status, date, owner, tasks, and the **branch** the feature lives on.
 
-Add when relevant (the template has an example of each, sections A to D):
+Add when relevant (the template has an example of each, sections A to E):
 - **Success measure and out of scope**, inside the summary: how we know it worked, and what is deliberately not built
 - **API contract:** method, path, auth, request, success and error responses, when an endpoint is added or changed
 - **States and transitions:** Mermaid `stateDiagram-v2`, when a record has a lifecycle
 - **Permission matrix:** role by action, when roles differ; enforced on the server
 - **Rollout and rollback:** migration, feature flag, existing data, how to undo
+- **Event tracking:** event, when it fires, properties, screen, the question it answers. When the success measure needs data, or the app already tracks this area. Read the app's existing events first and follow their naming; no personal data in properties
+- **Anything else the feature needs** (section F and after): notification and email copy, plan limits, a comparison of concepts, third-party costs. Only what changes how it is built or approved
 
-Technical: single self-contained `index.html`, Mermaid via CDN (`mermaid@11`), inline CSS, no build step. **Verify it renders** (no Mermaid parse errors; avoid raw `&` and `>` in node labels). Language: the project's rule; with none, the language the user prompts in. Translate the template's headings and labels too and set `<html lang>` (`id`, `en`); technical terms stay in English.
+Technical: `index.html`, plus `prototype.html` when there is a UI, Mermaid via CDN (`mermaid@11`), inline CSS, no build step. **Verify it renders** (no Mermaid parse errors; avoid raw `&` and `>` in node labels). Language: the project's rule; with none, the language the user prompts in. Translate the template's headings and labels too and set `<html lang>` (`id`, `en`); technical terms stay in English.
 
 ### Template (start here, never from a blank page)
 
-**Copy `__CONFIG_DIR__/templates/design-brief.html`** even when the repo already holds briefs in another style (those are older; do not copy them), unless the user asked otherwise in this session or the project's `AGENTS.md` names another template by path. Copy it to `docs/<feature>/index.html` and replace its example content. It carries the standard look: sticky table of contents, status chips, decision cards, the three Mermaid diagram types, phone and desktop mockup frames, and the negative scenario table. A brief of black text on a white page with no CSS is a defect. Cards stay plain: no coloured stripe on a card edge (`border-top`, `border-left`). To mark a card red or green (before vs after, bad vs good), colour its `.label` pill, as the template does. If the repo already has briefs with their own style, follow those instead. The user may ask to change the template: edit the template file, so the next brief inherits it.
+**Copy the folder `__CONFIG_DIR__/templates/design-brief/`** even when the repo already holds briefs in another style (those are older; do not copy them), unless the user asked otherwise in this session or the project's `AGENTS.md` names another template by path. Copy it to `docs/<feature>/` and replace its example content. It carries the standard look: sticky table of contents, status chips, decision cards, the three Mermaid diagram types, live phone and desktop frames, and the negative scenario table. A brief of black text on a white page with no CSS is a defect. Cards stay plain: no coloured stripe on a card edge (`border-top`, `border-left`). To mark a card red or green (before vs after, bad vs good), colour its `.label` pill, as the template does. If the repo already has briefs with their own style, follow those instead. The user may ask to change the template: edit the template files, so the next brief inherits it.
+
+### The prototype (every feature with a UI)
+
+`prototype.html` is where the screens live. The brief loads them in frames, so a screen is written once and both always match.
+
+- **The app's design system, not a lookalike.** Find the app's tokens and component CSS first, paste or link them in the `design-system` style, and use the real class names. An app that is not web (Flutter, native): turn its theme into CSS variables with the same names, and put the widget names in the component table.
+- **New CSS is kept apart** in the `new-components` style. Each new component is a row marked "New" in section 8.2, reused ones carry their name in the app. This is the build list for whoever implements it.
+- **One `<section data-state="S1">` per state**, and the same code is the `id` of that screen in the brief. Notes under each screen: route, event, the AC or scenario it covers.
+- **It can be clicked through:** `data-go="S2"` moves between states; the main flow works from the first screen to the last.
+- **Never a dead end.** Keep the top bar: "Back to design brief" returns to the screen being viewed. Every page added to the brief needs the same way back.
+- **Check before reporting done:** brief to prototype and back from two screens, every state in the picker, 1280px and 375px, no console error.
 
 Skeleton of the template, for harnesses that cannot open the file:
 
@@ -60,11 +73,11 @@ Skeleton of the template, for harnesses that cannot open the file:
 <section id="sequence">   <pre class="mermaid">sequenceDiagram …</pre></section>
 <section id="erd">        <pre class="mermaid">erDiagram …</pre></section>
 <section id="actors">     system and actor map</section>
-<section id="mockups">    .phone / .desktop frames with real HTML/CSS, one per state</section>
+<section id="mockups">    one block per state (id S1, S2...): notes, link to prototype.html#S1, frames of prototype.html?embed#S1; component table</section>
 <section id="negative">   table: # | scenario | trigger | expected behavior</section>
 <section id="next">       table: ID | question | options offered | answer chosen | decided by; agent decisions; next steps</section>
 <section id="history">    table: date | decision or change | decided by; table: planned | built | why | decided by</section>
-<!-- when relevant: #api contract table, #states stateDiagram-v2, #permissions matrix, #rollout -->
+<!-- when relevant: #api contract table, #states stateDiagram-v2, #permissions matrix, #rollout, #events table -->
 ```
 
 ## Questions are asked in the CLI, the brief records the answers

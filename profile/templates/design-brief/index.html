@@ -1,7 +1,8 @@
 <!doctype html>
 <!--
   DESIGN BRIEF TEMPLATE
-  Copy this file to docs/<feature>/index.html, then replace the example content (feature "Invite team members").
+  Copy this folder to docs/<feature>/, then replace the example content (feature "Invite team members").
+  prototype.html holds the screens, section 8 only shows them. No UI in the feature: delete prototype.html, section 8, and the "Open prototype" button.
   Keep the structure and the CSS. Drop a section only when it truly does not apply, and say why in the summary.
   Mermaid rule: avoid raw & and > inside node labels, they break the parser.
 -->
@@ -13,7 +14,7 @@
 <title>Design Brief · Invite Team Members</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--mute:#5b6675;--line:#e2e6ec;--brand:#2563eb;--brandbg:#eff4ff;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#92400e;--warnbg:#fef3c7}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
+*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 a{color:var(--brand)}
 .layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1320px;margin:0 auto}
@@ -49,25 +50,17 @@ th{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04e
 .note{border-left:4px solid var(--brand);background:var(--brandbg);border-radius:0 8px 8px 0;padding:10px 14px;margin:12px 0}
 code{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:13px}
 
-/* Mockup frames. The content inside is real HTML/CSS, styled with the product's own tokens. */
-.mockups{display:flex;flex-wrap:wrap;gap:28px;align-items:flex-start}
-.mock figcaption{font-size:13px;color:var(--mute);margin-top:8px;text-align:center}
-.mock{margin:0}
-.desktop{width:560px;border:1px solid #c7ced8;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(15,23,42,.08)}
-.desktop .bar{display:flex;gap:6px;padding:9px 12px;background:#eef0f3;border-bottom:1px solid #dfe3e9}
-.desktop .bar i{width:10px;height:10px;border-radius:50%;background:#c7ced8}
-.phone{width:290px;border:9px solid #1c2430;border-radius:32px;overflow:hidden;background:#fff;box-shadow:0 6px 20px rgba(15,23,42,.12)}
-.screen{padding:18px;font-size:14px;min-height:300px}
-.screen h4{margin:0 0 12px;font-size:17px}
-.screen label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
-.screen .input{border:1px solid #c7ced8;border-radius:8px;padding:8px 10px;color:#1c2430;background:#fff}
-.screen .input.err{border-color:var(--bad)}
-.screen .help{color:var(--bad);font-size:12.5px;margin-top:4px}
-.screen .btn{display:inline-block;margin-top:14px;background:var(--brand);color:#fff;border-radius:8px;padding:8px 16px;font-weight:600}
-.screen .btn.off{background:#a9b4c4}
-.screen .toast{margin-top:12px;background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 10px;font-size:13px}
-.screen .row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eef0f3;font-size:13px}
-.screen .empty{color:var(--mute);text-align:center;padding:26px 0;font-size:13px}
+/* Screens: frames that load prototype.html at the real width (1280 and 375) and scale it down. */
+.btn{display:inline-block;background:var(--brand);color:#fff;border-radius:8px;padding:9px 16px;font-weight:600;text-decoration:none}
+.state{margin:0 0 40px;scroll-margin-top:16px}
+.state header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.state header h3{margin:0}.state header a{margin-left:auto;font-weight:600}
+.code-id{background:var(--ink);color:#fff;border-radius:5px;padding:2px 8px;font-size:12px;font-weight:700}
+.state ul{margin:8px 0 14px;padding-left:20px;font-size:14px;color:var(--mute)}
+.mockups{display:flex;gap:28px;align-items:flex-start;overflow-x:auto;padding-bottom:16px}
+.mockups iframe{border:0;display:block;transform-origin:0 0;background:#fff}
+.desktop,.phone{flex:none;overflow:hidden;background:#fff;border:1px solid #c7ced8}
+.desktop{width:602px;height:402px;border-radius:10px}.desktop iframe{width:1280px;height:853px;transform:scale(.46875)}
+.phone{width:242px;height:402px;border-radius:18px}.phone iframe{width:375px;height:625px;transform:scale(.64)}
 
 @media(max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}.two{grid-template-columns:1fr}main{padding:20px 16px 60px}}
 </style>
@@ -84,7 +77,12 @@ code{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:13px}
   <a href="#sequence">5. Sequence diagram</a>
   <a href="#erd">6. Data model (ERD)</a>
   <a href="#actors">7. System and actor map</a>
-  <a href="#mockups">8. Mockups</a>
+  <a href="#mockups">8. Screens and prototype</a>
+  <a href="#S1" style="padding-left:22px">S1 No invites yet</a>
+  <a href="#S2" style="padding-left:22px">S2 Invite form</a>
+  <a href="#S3" style="padding-left:22px">S3 Invalid email</a>
+  <a href="#S4" style="padding-left:22px">S4 Invite sent</a>
+  <a href="#components" style="padding-left:22px">Components</a>
   <a href="#negative">9. Negative scenarios and edge cases</a>
   <a href="#next">10. Answered questions and next steps</a>
   <a href="#agent-decisions" style="padding-left:22px">Decisions the agent made</a>
@@ -95,6 +93,7 @@ code{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:13px}
   <a href="#states">B. States and transitions</a>
   <a href="#permissions">C. Permission matrix</a>
   <a href="#rollout">D. Rollout and rollback</a>
+  <a href="#events">E. Event tracking</a>
 </nav>
 
 <main>
@@ -111,6 +110,7 @@ code{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:13px}
     <span class="chip branch"><b>Branch</b> <code>feat/team-invite</code></span>
     <span class="chip"><b>Target release:</b> Sprint 12</span>
   </div>
+  <p><a class="btn" href="prototype.html">Open prototype</a></p>
 </header>
 
 <!-- 1. Summary: plain language first. A PM must get the point without asking an engineer. -->
@@ -260,42 +260,55 @@ erDiagram
   </tbody>
 </table></div>
 
-<!-- 8. Mockups: real HTML/CSS, one frame per state (empty, filled, error, success). Desktop and mobile. -->
-<h2 id="mockups">8. Mockups</h2>
-<p>Every screen that changes is drawn with its states: empty, filled, error, and success.</p>
-<div class="mockups">
-  <figure class="mock">
-    <div class="desktop"><div class="bar"><i></i><i></i><i></i></div>
-      <div class="screen">
-        <h4>Team members</h4>
-        <label>Email</label><div class="input">colleague@yopmail.com</div>
-        <label>Role</label><div class="input">Editor</div>
-        <span class="btn">Send invite</span>
-        <div class="toast">Invite sent to colleague@yopmail.com.</div>
-        <div class="row"><span>colleague@yopmail.com</span><span>Editor · valid for 7 days</span><a href="#mockups">Revoke</a></div>
-      </div>
-    </div>
-    <figcaption>Desktop, success state</figcaption>
-  </figure>
-  <figure class="mock">
-    <div class="phone"><div class="screen">
-      <h4>Team members</h4>
-      <label>Email</label><div class="input err">colleague@</div>
-      <div class="help">Enter a valid email address.</div>
-      <label>Role</label><div class="input">Viewer</div>
-      <span class="btn off">Send invite</span>
-    </div></div>
-    <figcaption>Mobile 375px, error state</figcaption>
-  </figure>
-  <figure class="mock">
-    <div class="phone"><div class="screen">
-      <h4>Team members</h4>
-      <div class="empty">No invites yet.<br>Invite your first colleague.</div>
-      <span class="btn">Invite member</span>
-    </div></div>
-    <figcaption>Mobile 375px, empty state</figcaption>
-  </figure>
-</div>
+<!-- 8. Screens: one block per state (empty, filled, error, success). The id is the state code in prototype.html, so its Back button lands here. -->
+<h2 id="mockups">8. Screens and prototype</h2>
+<p>Every screen that changes is shown with its states, on desktop (1280px, scaled down) and mobile (375px). The frames are live: you can click inside them. The full-size version, with a state picker and the HTML of each screen, is in the <a href="prototype.html">prototype</a>.</p>
+<h3>8.1 Screens</h3>
+<article class="state" id="S1">
+  <header><span class="code-id">S1</span><h3>No invites yet</h3><span class="b warn">Changed</span><a href="prototype.html#S1">Open S1 in the prototype</a></header>
+  <ul><li>Route: <code>/settings/team</code></li><li>Event: <code>team_invite_opened</code> when the button is pressed</li></ul>
+  <div class="mockups">
+    <div class="desktop"><iframe src="prototype.html?embed#S1" title="S1 No invites yet, desktop 1280px" loading="lazy"></iframe></div>
+    <div class="phone"><iframe src="prototype.html?embed#S1" title="S1 No invites yet, mobile 375px" loading="lazy"></iframe></div>
+  </div>
+</article>
+<article class="state" id="S2">
+  <header><span class="code-id">S2</span><h3>Invite form</h3><span class="b info">New</span><a href="prototype.html#S2">Open S2 in the prototype</a></header>
+  <ul><li>The role defaults to Viewer, the lowest access</li></ul>
+  <div class="mockups">
+    <div class="desktop"><iframe src="prototype.html?embed#S2" title="S2 Invite form, desktop 1280px" loading="lazy"></iframe></div>
+    <div class="phone"><iframe src="prototype.html?embed#S2" title="S2 Invite form, mobile 375px" loading="lazy"></iframe></div>
+  </div>
+</article>
+<article class="state" id="S3">
+  <header><span class="code-id">S3</span><h3>Invalid email</h3><span class="b info">New</span><a href="prototype.html#S3">Open S3 in the prototype</a></header>
+  <ul><li>Covers TASK-101 AC3 and scenario N1</li><li>Event: <code>team_invite_failed</code></li></ul>
+  <div class="mockups">
+    <div class="desktop"><iframe src="prototype.html?embed#S3" title="S3 Invalid email, desktop 1280px" loading="lazy"></iframe></div>
+    <div class="phone"><iframe src="prototype.html?embed#S3" title="S3 Invalid email, mobile 375px" loading="lazy"></iframe></div>
+  </div>
+</article>
+<article class="state" id="S4">
+  <header><span class="code-id">S4</span><h3>Invite sent</h3><span class="b info">New</span><a href="prototype.html#S4">Open S4 in the prototype</a></header>
+  <ul><li>Covers TASK-101 AC2. Revoke asks for no confirmation: the invite can be sent again</li><li>Event: <code>team_invite_sent</code></li></ul>
+  <div class="mockups">
+    <div class="desktop"><iframe src="prototype.html?embed#S4" title="S4 Invite sent, desktop 1280px" loading="lazy"></iframe></div>
+    <div class="phone"><iframe src="prototype.html?embed#S4" title="S4 Invite sent, mobile 375px" loading="lazy"></iframe></div>
+  </div>
+</article>
+
+<!-- Tells the implementer what to reuse. Names come from the app's code: a class, a component, or a widget. -->
+<h3 id="components">8.2 Components</h3>
+<div class="tablewrap"><table>
+  <thead><tr><th>Component</th><th>Name in the app</th><th>Status</th><th>Screens</th></tr></thead>
+  <tbody>
+    <tr><td>Button</td><td><code>.btn</code>, <code>.btn--text</code></td><td><span class="b ok">Reused</span></td><td>S1 to S4</td></tr>
+    <tr><td>Input and error message</td><td><code>.field</code>, <code>.input</code>, <code>.field__error</code></td><td><span class="b ok">Reused</span></td><td>S2, S3</td></tr>
+    <tr><td>Toast</td><td><code>.toast</code></td><td><span class="b ok">Reused</span></td><td>S4</td></tr>
+    <tr><td>Invite form and row</td><td><code>.invite-form</code>, <code>.invite-row</code></td><td><span class="b info">New</span></td><td>S2 to S4</td></tr>
+    <tr><td>Empty state</td><td><code>.invite-empty</code></td><td><span class="b info">New</span></td><td>S1</td></tr>
+  </tbody>
+</table></div>
 
 <!-- 9. Negative scenarios and edge cases: these become the negative and edge E2E cases later. -->
 <h2 id="negative">9. Negative scenarios and edge cases</h2>
@@ -413,12 +426,29 @@ stateDiagram-v2
     <ul><li>Turn the feature flag off: screens and endpoints disappear, data stays.</li><li>The down migration drops the <code>invitations</code> table; it was tried locally.</li><li>Members who already joined stay members.</li></ul></div>
 </div>
 
+<!-- E. Event tracking: when the success measure needs data, or the app already tracks this area. Follow the app's event naming. No personal data in properties. -->
+<h2 id="events">E. Event tracking</h2>
+<div class="tablewrap"><table>
+  <thead><tr><th>Event</th><th>When it fires</th><th>Properties</th><th>Screen</th><th>Question it answers</th></tr></thead>
+  <tbody>
+    <tr><td><code>team_invite_opened</code></td><td>The invite form opens</td><td><code>member_count</code></td><td><a href="#S1">S1</a></td><td>How many teams try to invite?</td></tr>
+    <tr><td><code>team_invite_sent</code></td><td>The API answers 201</td><td><code>role</code></td><td><a href="#S4">S4</a></td><td>How many finish, and with which role?</td></tr>
+    <tr><td><code>team_invite_failed</code></td><td>The form or the API rejects the invite</td><td><code>reason</code></td><td><a href="#S3">S3</a></td><td>Where do admins get stuck?</td></tr>
+    <tr><td><code>team_invite_accepted</code></td><td>The recipient becomes a member (sent by the server)</td><td><code>role</code>, <code>hours_since_sent</code></td><td>none</td><td>Do invites turn into members? (success measure)</td></tr>
+  </tbody>
+</table></div>
+
+<!-- F and after: any other information this feature needs, one lettered section each. See "Add when relevant" in docs/design-brief.md. -->
+
 </main>
 </div>
 
 <script type="module">
 import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
-mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'strict' });
+mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'strict' });
+await mermaid.run();
+// Diagrams change the page height, so a link such as #S3 has to be followed again.
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 </script>
 <script>
 // Highlight the section in view inside the table of contents.
@@ -426,7 +456,7 @@ const links = [...document.querySelectorAll('.toc a')];
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) if (entry.isIntersecting) links.forEach((a) => a.classList.toggle('now', a.getAttribute('href') === '#' + entry.target.id));
 }, { rootMargin: '0px 0px -70% 0px' });
-document.querySelectorAll('h2[id]').forEach((h) => observer.observe(h));
+document.querySelectorAll('h2[id],.state').forEach((h) => observer.observe(h));
 </script>
 </body>
 </html>

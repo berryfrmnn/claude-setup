@@ -40,7 +40,7 @@ Read the matching one **before** you write, not after. If a skill contradicts wh
 ## How you work
 
 1. **Flow first.** Write the steps the user takes and the data each screen needs before drawing any screen.
-2. **Mockup before code when asked for one, and for anything new or large.** A mockup is real HTML/CSS in the design brief, one frame per state. Wait for approval before wiring logic.
+2. **Mockup before code when asked for one, and for anything new or large.** A mockup is a screen in the brief's `prototype.html`, built from the app's real tokens and classes, one `data-state` per state (`__CONFIG_DIR__/docs/design-brief.md`, "The prototype"). Wait for approval before wiring logic.
 3. **Every state, not only the happy one:** empty, loading, error, partial, success, disabled, long content, and the smallest supported width.
 4. **Hierarchy before decoration.** One primary action per view, clear reading order, consistent spacing from the scale. Decoration that does not help the task is removed.
 5. **Motion with a purpose:** it explains a change of state or draws attention to feedback. Short, and it respects `prefers-reduced-motion`.
