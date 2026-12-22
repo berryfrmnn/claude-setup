@@ -32,6 +32,9 @@ Per-platform rules:
 - **`rtk` cannot be installed on this OS:** do not leave its hook dangling, because a failing hook breaks every Bash command. Remove the `rtk hook claude` entry from `hooks.PreToolUse` in `settings.json` and the `@RTK.md` line from `CLAUDE.md`, then say so in the report. Do not guess rtk's package name: check its official documentation first.
 - **Windows with Git Bash:** the installer writes paths as `C:/Users/...` so both bash and Node can read them. In E2E scenario files, import the recorder as a URL: `import { runScenario } from 'file:///C:/Users/<name>/.claude/e2e/recorder.mjs'`.
 - **Windows with WSL:** install inside WSL if Claude Code is run from WSL. If the user runs the Windows build of Claude Code, install through Git Bash so it lands in the right profile. Unsure which: check `which claude` in both places, and ask if both exist.
+- **Windows, two gits:** Git for Windows and the git inside WSL have separate configs. If the user pulls from both, run `install.sh` in both, otherwise one of them is not scanned for malware.
+- **Windows, `$'\r': command not found`:** the package was cloned before it had `.gitattributes`. Clone it again.
+- **git 2.29 or newer** is needed on every OS, otherwise a plain `git pull` is not scanned; `install.sh` warns about it.
 - **A command that does not exist on this OS** (for example `brew` on Linux): use its equivalent from the table; do not install a new package manager just for that.
 - This package is tested on macOS. On Linux and Windows, report honestly every step that behaves differently.
 
@@ -84,7 +87,7 @@ Build the questions from this table. Ask **only the rows whose condition is met*
 | 3 | The user's `settings.json` already has `statusLine` or `hooks` | **Replace with the package version (Recommended)**: the package statusline is used, the package hooks are added, your old hooks keep running | Keep the old statusline and hooks |
 | 4 | An agent or skill conflicts by name | **Rename yours, install the package version (Recommended)**: yours becomes `<name>-old`, the package version takes the original name | Keep yours; the package version is not installed |
 | 5 | `~/.codex` exists (Codex is installed) | **Give Codex the same rules (Recommended)**: `~/.codex/AGENTS.md` gets a copy of the package `AGENTS.md`; the lines already in it are kept at the end. Asked again on every update, since a copy does not follow changes | Leave Codex as it is |
-| 6 | `git config --global core.hooksPath` is already set to another folder | **Use the package git hooks (Recommended)**: `core.hooksPath` points to `<profile>/git-hooks`, so every push is scanned for malware; the old value is written in the report, and its hooks keep running only if they live in each repo's `.git/hooks` | Keep the current hooks folder (pushes are not scanned by git; only agent pushes are) |
+| 6 | `git config --global core.hooksPath` is already set to another folder | **Use the package git hooks (Recommended)**: `core.hooksPath` points to `<profile>/git-hooks`, so every commit, push and pull is scanned for malware; the old value is written in the report, and its hooks keep running only if they live in each repo's `.git/hooks` | Keep the current hooks folder (pushes are not scanned by git; only agent pushes are) |
 | 7 | Updating: a file from an earlier install of this package differs from the new version (the user edited it, or it is just older) | **Merge automatically (Recommended)**: a 3-way merge keeps your edits and adds the package changes; the old copy is kept as `.bak-<date>`. Agents never read `*.shared`, so a file left unmerged means the new rules are not active | Write the new version as `<file>.shared` and merge by hand |
 
 The question tool holds four questions: if more than four apply, ask the rest in a second call right after. Name the file or agent in the question itself, so it can be answered without reading earlier chat. If the user picks a new profile in question 1, ask for its name as a follow-up, then do the section "Separate profile" at the end of this document.
@@ -196,7 +199,7 @@ What must happen:
 - `@AGENTS.md` is in `CLAUDE.md` (result `1`), and `AGENTS.md` holds the E2E section (result `1`). If the user chose to keep their old rules, say so in the report.
 - All four files on the `ls` line exist.
 - The number of `.shared` files is `0`.
-- `git config --global --get core.hooksPath` prints `<profile>/git-hooks` (unless the user kept their own in question 6), and `bash <profile>/hooks/ioc-scan.sh <any repo> HEAD` exits `0` on a clean repo.
+- `git config --global --get core.hooksPath` prints `<profile>/git-hooks` (unless the user kept their own in question 6), and `bash <profile>/hooks/ioc-scan.sh <any repo> HEAD` exits `0` on a clean repo. Then run `bash tests/git-hooks.sh <profile>/git-hooks` from the package: it must end with `All checks passed.`
 - `jq -c '[.autoCompactWindow, (.modelSettings // {} | map_values(.autoCompactWindow)), .env.CLAUDE_CODE_AUTO_COMPACT_WINDOW, .remoteControlAtStartup]' $C/settings.json` shows no window above `500000` and `false` at the end.
 
 Prove the guard hook really blocks:

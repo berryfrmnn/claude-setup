@@ -12,12 +12,13 @@ if ! command -v jq >/dev/null 2>&1; then
 fi
 
 INPUT=$(cat)
-CMD=$(jq -r '.tool_input.command // empty' <<<"$INPUT" 2>/dev/null)
-HOOK_CWD=$(jq -r '.cwd // empty' <<<"$INPUT" 2>/dev/null)
+CMD=$(jq -r '.tool_input.command // empty' <<<"$INPUT" 2>/dev/null | tr -d '\r')
+HOOK_CWD=$(jq -r '.cwd // empty' <<<"$INPUT" 2>/dev/null | tr -d '\r')
+CMD=${CMD//$'\\\n'/ }
 case "$CMD" in *git*push*) ;; *) exit 0 ;; esac
 
-if grep -qE '(^|[[:space:]])(--no-verify)([[:space:]]|$)' <<<"$(grep -oE 'git[^;&|]*push[^;&|]*' <<<"$CMD")"; then
-  echo "Blocked: git push with --no-verify skips the malware scan. Push without it." >&2
+if grep -qiE '(^|[[:space:]])--no-v|core\.hooksPath' <<<"$(grep -oE 'git[^;&|]*push[^;&|]*' <<<"$CMD")"; then
+  echo "Blocked: git push with --no-verify or its own core.hooksPath skips the malware scan. Push without it." >&2
   exit 2
 fi
 
@@ -30,7 +31,7 @@ case "$dir" in /*|[A-Za-z]:*) ;; *) dir="${HOOK_CWD:-$PWD}/$dir" ;; esac
 dir=${dir%\"}; dir=${dir#\"}; dir=${dir%\'}; dir=${dir#\'}
 repo=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || exit 0
 
-out=$(bash "$here/ioc-scan.sh" "$repo" HEAD 2>&1); rc=$?
+out=$("$BASH" "$here/ioc-scan.sh" "$repo" HEAD 2>&1); rc=$?
 if [ $rc -ne 0 ]; then
   printf '%s\n' "$out" >&2
   echo "Blocked: HEAD of $repo carries malware signs (scan exit $rc). Do not push, run npm, or open it in an editor. Report it to the user." >&2

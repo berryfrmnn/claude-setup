@@ -204,7 +204,7 @@ while IFS= read -r f; do
   place "$f" "$TARGET/templates/${f#"$SRC/templates/"}" no owned
 done < <(find "$SRC/templates" -type f)
 
-# git-hooks: global hooks that scan for malware before every push and chain to each repo's own hooks.
+# git-hooks: global hooks that scan for malware on commit, push and pull, and chain to each repo's own hooks.
 while IFS= read -r f; do
   place "$f" "$TARGET/git-hooks/${f#"$SRC/git-hooks/"}" no owned
 done < <(find "$SRC/git-hooks" -type f)
@@ -313,9 +313,17 @@ fi
 echo
 
 # Every git push on this machine is scanned first, by people and agents alike.
+git_version=$(git version 2>/dev/null | sed -E 's/^[^0-9]*([0-9]+)\.([0-9]+).*/\1 \2/' || true)
+if [ -z "$git_version" ]; then
+  echo "WARNING: git was not found, the malware scan is NOT active. Install git and run this again."
+elif [ "${git_version% *}" -lt 2 ] || { [ "${git_version% *}" -eq 2 ] && [ "${git_version#* }" -lt 29 ]; }; then
+  echo "WARNING: git ${git_version/ /.} is older than 2.29, so a plain 'git pull' is NOT scanned for malware. Upgrade git."
+fi
 current_hooks=$(git config --global --get core.hooksPath 2>/dev/null || true)
-if [ -z "$current_hooks" ]; then
-  git config --global core.hooksPath "$WRITE_DIR/git-hooks" && echo "Git hooks: core.hooksPath set to $WRITE_DIR/git-hooks (malware scan before every push)."
+if [ -z "$git_version" ]; then
+  :
+elif [ -z "$current_hooks" ]; then
+  git config --global core.hooksPath "$WRITE_DIR/git-hooks" && echo "Git hooks: core.hooksPath set to $WRITE_DIR/git-hooks (malware scan on every commit, push and pull)."
 elif [ "$current_hooks" = "$WRITE_DIR/git-hooks" ]; then
   echo "Git hooks: already active."
 else

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Global git hook (core.hooksPath). Scans for malware on commit, push and pull, then hands every hook
+# to the repository's own .git/hooks, which git skips while a global hooksPath is set.
+set -u
+hook=${0##*/}
+here=${0%/*}
+common=$(git rev-parse --git-common-dir 2>/dev/null) || exit 0
+own="$common/hooks/$hook"
+
+input=""
+if [ "$hook" = "pre-push" ] || [ "$hook" = "pre-receive" ] || [ "$hook" = "post-rewrite" ] || [ "$hook" = "reference-transaction" ]; then
+  input=$(cat)
+fi
+
+if [ "$hook" = "pre-push" ]; then
+  repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  zero=0000000000000000000000000000000000000000
+  shas=$(printf '%s\n' "$input" | awk -v z="$zero" 'NF>=4 && $2 != z && $2 !~ /^0+$/ {print $2}' | sort -u)
+  if [ -n "$shas" ]; then
+    # shellcheck disable=SC2086
+    out=$("$BASH" "$here/../hooks/ioc-scan.sh" "$repo" $shas 2>&1); rc=$?
+    if [ $rc -ne 0 ]; then
+      printf '%s\n' "$out" >&2
+      echo "" >&2
+      echo "Push blocked: the commits being pushed carry malware signs (exit $rc)." >&2
+      echo "Do not run npm, open the folder in an editor, or push this. Report it to the team." >&2
+      exit 1
+    fi
+  fi
+fi
+
+if [ "$hook" = "pre-commit" ]; then
+  repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  out=$("$BASH" "$here/../hooks/ioc-scan.sh" "$repo" --staged 2>&1); rc=$?
+  if [ $rc -ne 0 ]; then
+    printf '%s\n' "$out" >&2
+    echo "" >&2
+    echo "Commit blocked: the staged files carry malware signs (exit $rc). Unstage them and report it to the team." >&2
+    exit 1
+  fi
+fi
+
+# Git has no pre-pull hook. A merge writes ORIG_HEAD before it touches any file, so refusing
+# that write stops the pull with the working tree unchanged. A rebase has pre-rebase.
+incoming=""; since=HEAD
+if [ "$hook" = "reference-transaction" ] && [ "${1:-}" = "prepared" ] && [[ "$input" == *" ORIG_HEAD"* ]]; then
+  incoming=$(env | sed -nE 's/^GITHEAD_([0-9a-fA-F]{40,64})=.*/\1/p')
+elif [ "$hook" = "pre-rebase" ]; then
+  incoming="$(git rev-parse --verify --quiet "${1:-}^{commit}") $(git rev-parse --verify --quiet "${2:-HEAD}^{commit}")"
+  case "${GIT_REFLOG_ACTION:-}" in
+    pull*) incoming="$incoming $(awk -F'\t' '$2 == "" {print $1}' "$(git rev-parse --git-path FETCH_HEAD)")" ;;
+  esac
+elif [ "$hook" = "post-checkout" ] && [ "${3:-}" = "1" ] && [ "$1" != "$2" ]; then
+  incoming=$2; since=$1
+fi
+if [ -n "${incoming// /}" ]; then
+  repo=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+  # A merge started from another repo's hook inherits that repo's GITHEAD_ ids: drop those.
+  here_ids=""
+  for id in $incoming; do git cat-file -e "$id" 2>/dev/null && here_ids="$here_ids $id"; done
+  # shellcheck disable=SC2086
+  out=$("$BASH" "$here/../hooks/ioc-scan.sh" "$repo" --base "$since" $(printf '%s\n' ${here_ids:-$incoming} | sort -u) 2>&1); rc=$?
+  if [ $rc -ne 0 ]; then
+    printf '%s\n' "$out" >&2
+    echo "" >&2
+    if [ "$hook" = "post-checkout" ]; then
+      echo "MALWARE WARNING: the files just checked out carry malware signs (exit $rc) and ARE on disk in $repo." >&2
+      echo "Do not open the folder in an editor or run npm or any code in it. Report it to the team." >&2
+    else
+      echo "Pull/merge blocked: the incoming commits carry malware signs (exit $rc). Your files were not changed." >&2
+      echo "Do not check out that branch, run npm on it, or open it in an editor. Report it to the team." >&2
+    fi
+    exit 1
+  fi
+fi
+
+if [ -x "$own" ]; then
+  if [ -n "$input" ]; then printf '%s\n' "$input" | "$own" "$@"; else "$own" "$@"; fi
+  exit $?
+fi
+exit 0
