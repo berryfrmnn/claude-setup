@@ -86,11 +86,12 @@ video{width:100%;border-radius:10px;background:#000;display:block}
 .viewer button{flex:none;display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.35)}
 .viewer button:hover:not(:disabled){background:#dbeafe}.viewer button:disabled{opacity:.3;cursor:default}.viewer button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 .viewer .close{width:40px;height:40px}
-.viewer .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:20px}
+.viewer .stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.viewer .stage button{position:fixed;top:calc(50% - 24px);left:16px}.viewer .stage .next{left:auto;right:16px}
 .viewer .stage img{display:block;min-width:0;max-width:calc(100% - 136px);max-height:100%;object-fit:contain;border-radius:8px}
 .viewer dl{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;max-width:960px;max-height:30%;overflow:auto;margin:0;padding:14px 16px;border-radius:10px;background:var(--card);color:var(--ink);cursor:auto}
 .viewer dt{font-size:12px;font-weight:700;color:var(--mute);margin-bottom:2px}.viewer dd{margin:0;overflow-wrap:anywhere}
-@media(max-width:640px){.viewer{padding:12px}.viewer .stage{position:relative}.viewer .stage img{max-width:100%}.viewer .stage button{position:absolute;left:0;width:44px;height:44px}.viewer .stage .next{left:auto;right:0}}
+@media(max-width:640px){.viewer{padding:12px}.viewer .stage img{max-width:100%}.viewer .stage button{left:12px;width:44px;height:44px}.viewer .stage .next{left:auto;right:12px}}
 .empty{color:var(--mute);font-style:italic}
 @media(max-width:980px){.layout{grid-template-columns:1fr}.toc{display:none}.player{grid-template-columns:1fr}main{padding:20px 16px 60px}}
 `;
@@ -227,7 +228,9 @@ part('.next').addEventListener('click', () => move(1));
 // Anything except the arrows and the result text closes the viewer.
 viewer.addEventListener('click', (event) => { if (!event.target.closest('.prev, .next, dl')) viewer.close(); });
 viewer.addEventListener('close', () => current.focus());
-viewer.addEventListener('keydown', (event) => {
+// On document: a focused arrow that becomes disabled drops focus out of the viewer.
+document.addEventListener('keydown', (event) => {
+  if (!viewer.open) return;
   if (event.key === 'ArrowLeft') move(-1);
   if (event.key === 'ArrowRight') move(1);
 });
