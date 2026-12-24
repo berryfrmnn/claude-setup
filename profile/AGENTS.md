@@ -164,6 +164,7 @@ No worktree when the main checkout is free; remove one as soon as its branch is 
 - **No em dash character at all.** Use a comma, period, colon, or parentheses.
 - Written for PMs and stakeholders: open each section in plain language (problem, business impact, decision); technical evidence (files, lines, functions) comes after, never first.
 - **Test:** a non-technical PM reading one section gets the point and decision without asking an engineer.
+- **UI copy is lean: not every screen needs info text.** Labels and icons explain themselves; add a hint, caption, or helper sentence only when the user would otherwise make a mistake, one line at most. It needs two lines: cut it or leave it out. Applies to mockups too.
 
 # Showing HTML to the user: open it in the browser yourself (MANDATORY)
 
@@ -370,7 +371,6 @@ Still applies without the agent:
 - **Auto mode and `/goal`: commit automatically, never ask** (a question stalls the run while the user is away). Unless the user or the project's `AGENTS.md` says otherwise: commit each verified step on the current branch in the repo's format after the project's required checks; never push, open a PR, or merge. On a protected branch: no commit and no new branch, keep working and say in the report that the changes are uncommitted. List every commit in the report.
 
 ### Protected branches
-
 
 Protected: **main, master, develop, dev, staging, production**, plus any branch playing that role under another name (`trunk`, `release`, `development`...). Forbidden: pushing directly to them, force pushing to them, force pushing to anyone else's branch. Check `git branch --show-current` before any push. Never `git push --force` / `-f`; if history rewriting is truly needed, ask explicit permission and explain the risk.
 
