@@ -230,7 +230,7 @@ Use the harness's multiple-choice question tool (`AskUserQuestion` in Claude Cod
 - **Questions are asked in the CLI, never in the brief (MANDATORY).** Every decision the user must make, the brief approval included, goes through the question tool (`AskUserQuestion`) so it is answered on the spot. The brief only documents the chosen answers: no form, no "Copy prompt", no unanswered question left for the user to find there (only exception: a row "Waiting for <who>" when someone else must decide, also named in the chat). Auto mode and `/goal`: do not ask, decide and record.
 - **Proof before reporting done:** the file has `<meta name="generator" content="claude-setup design-brief">` (missing: it was not built from the template, redo it) and every question asked in the CLI has its answer, or its "Waiting for <who>" row, in the brief.
 - HTML at `docs/<feature>/index.html`, **one brief per feature**: every aspect (mobile, desktop, flows) is a section of that one file. A feature with a UI also has `prototype.html` beside it: its screens use the app's real design system, the brief shows them, and its Back button returns to the same screen in the brief.
-- Always present: summary, tasks and AC, decisions, flowchart, sequence diagram, ERD, screens (when there is a UI), negative scenarios, answered questions, **decision and change history**, and the **branch name** in the header.
+- Always present: summary, tasks and AC, decisions, flowchart, sequence diagram, ERD, screens (when there is a UI), test cases (PC, NC, EC, see the E2E section), answered questions, **decision and change history**, and the **branch name** in the header.
 - **Decision and change history is never optional.** Every decision and every change after the first version gets a dated row (what changed, who decided). Update it in the same edit as the change. When the build ends, compare it with the brief and record every difference (planned, built, why).
 - Technical terms stay in English, whatever language the brief is written in.
 
@@ -254,7 +254,7 @@ If the browser tools are unusable, the stop rule (Code Work Rules #4) applies: s
 **Before planning or recording an E2E run, read `__CONFIG_DIR__/docs/e2e-report.md`** (test plan, recorder, report contents, regression suite). The rules that always hold:
 
 - **Plan before recording:** a scenario table mapped to every task and AC, so one run is enough.
-- **Negative and edge cases are mandatory.** A report with only positive cases is incomplete.
+- **Many positive (PC), negative (NC) and edge cases (EC), written in the brief before the code (MANDATORY).** Per AC at least 1 PC, 2 NC and 2 EC, so QA does not send the work back. **Read `__CONFIG_DIR__/docs/test-cases.md` before writing any scenario table**, and go through every row before reporting done.
 - **Tracker tasks are named:** work from ClickUp, Jira, Flownest or another tracker lists each task (ID, title, link) and quotes each AC as written. An AC with no scenario is shown as a gap.
 - **One run gives a screenshot per step and results, plus the video unless "Screenshots only" was chosen (`E2E_VIDEO=0`)**, using `__CONFIG_DIR__/e2e/recorder.mjs`; the report is **always** built with `__CONFIG_DIR__/e2e/build-report.mjs` (never hand-written HTML, never copied from an older report in the repo; its `<head>` carries `claude-setup e2e-report`) into `docs/reports/<FEATURE_FOLDER>/`.
 - **Failures stay in the report.** Never re-record until green and hide them.

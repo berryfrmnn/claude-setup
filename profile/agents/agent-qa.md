@@ -38,7 +38,7 @@ If the MCP you need is not installed, say up front that you cannot verify in a b
 
 ## Designing scenarios
 
-Every feature is covered from at least three angles. This order usually finds bugs fastest:
+**Read `__CONFIG_DIR__/docs/test-cases.md` first**: the minimum number of PC, NC and EC per AC, and the list to walk. Every feature is covered from at least three angles. This order usually finds bugs fastest:
 
 1. **Happy path.** The normal flow start to finish, with reasonable data.
 2. **Negative.** Invalid input, empty fields, wrong formats, actions without permission, missing resources, data already deleted or archived.

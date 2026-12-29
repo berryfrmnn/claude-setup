@@ -28,7 +28,7 @@ Required contents (drop one only when it truly does not apply, and say why in th
 6. **Data model (ERD):** Mermaid `erDiagram` when data is added or changed; new fields marked
 7. **System and actor map:** high-level plan picture, no paths or line numbers (those belong in `docs/maps/`)
 8. **Screens and prototype:** every screen that changes, with its states (empty, loading, error, success), on desktop and mobile, plus the component table. See "The prototype" below
-9. **Negative scenarios:** edge case table with expected behavior
+9. **Test cases:** positive, negative and edge cases (PC, NC, EC) with expected behavior. Read `test-cases.md` in this folder first: at least 1 PC, 2 NC and 2 EC per AC
 10. **Answered questions and next steps:** a record of every question asked in the CLI and the answer chosen, see "Questions are asked in the CLI" below
 11. **Decisions the agent made:** every choice taken without asking the user (mandatory under `/goal` and auto mode, and whenever there is one): the decision, why, the alternative rejected, how to reverse it. A read-only table; the user reverses one by naming its ID in the chat
 12. **Decision and change history:** every decision and every change to the brief, with date and who decided. Never optional, updated in the same edit as the change. Includes the table **Different after the build**: planned, built, why, who decided
@@ -58,6 +58,7 @@ Technical: `index.html`, plus `prototype.html` when there is a UI, Mermaid via C
 - **New CSS is kept apart** in the `new-components` style. Each new component is a row marked "New" in section 8.2, reused ones carry their name in the app. This is the build list for whoever implements it.
 - **One `<section data-state="S1">` per state**, and the same code is the `id` of that screen in the brief. Notes under each screen: route, event, the AC or scenario it covers.
 - **It can be clicked through:** `data-go="S2"` moves between states; the main flow works from the first screen to the last.
+- **Every screen is reachable without the picker:** the `‹` and `›` buttons and the left and right arrow keys step through all states in order. Keep the engine script and the bar as they are in the template.
 - **Never a dead end.** Keep the top bar: "Back to design brief" returns to the screen being viewed. Every page added to the brief needs the same way back.
 - **Check before reporting done:** brief to prototype and back from two screens, every state in the picker, 1280px and 375px, no console error.
 
@@ -74,7 +75,7 @@ Skeleton of the template, for harnesses that cannot open the file:
 <section id="erd">        <pre class="mermaid">erDiagram …</pre></section>
 <section id="actors">     system and actor map</section>
 <section id="mockups">    one block per state (id S1, S2...): notes, link to prototype.html#S1, frames of prototype.html?embed#S1; component table</section>
-<section id="negative">   table: # | scenario | trigger | expected behavior</section>
+<section id="negative">   table: ID (PC, NC, EC) | scenario | trigger | expected behavior | AC</section>
 <section id="next">       table: ID | question | options offered | answer chosen | decided by; agent decisions; next steps</section>
 <section id="history">    table: date | decision or change | decided by; table: planned | built | why | decided by</section>
 <!-- when relevant: #api contract table, #states stateDiagram-v2, #permissions matrix, #rollout, #events table -->

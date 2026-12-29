@@ -36,7 +36,7 @@ Claude lists these again at the end of the install.
 | Part | Purpose |
 |---|---|
 | `AGENTS.md` | All global working rules. They live in `AGENTS.md` so other harnesses read them too. Codex gets a copy in `~/.codex/AGENTS.md` if you agree during install (refreshed on each update) |
-| `docs/` | Rule detail (design brief, E2E, Feature Map, verification). `AGENTS.md` stays under 500 lines and says when each document must be read |
+| `docs/` | Rule detail (design brief, test cases, E2E, Feature Map, verification). `AGENTS.md` stays under 500 lines and says when each document must be read |
 | `CLAUDE.md` | Only a pointer that imports `AGENTS.md`. New rules go in `AGENTS.md`, not here |
 | `templates/design-brief/` | The standard design brief, filled in as an example. `index.html`: summary, tasks and AC, decisions, flowchart, sequence, ERD, screens, negative scenarios, event tracking, and a record of the answers you gave in the CLI. `prototype.html`: the clickable screens, built from the app's design system, with a button back to the brief. Open `index.html` in a browser to see it |
 | `templates/e2e-report-example/` | An example E2E report with video, chapters, and screenshots |

@@ -23,7 +23,7 @@ body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#e8ebf
 .proto-bar button[aria-pressed=true]{background:#dbe7ff;color:#1c2430}
 .proto-bar :focus-visible,.code :focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 .proto-bar .name{flex:1;min-width:180px}.proto-bar .name small{display:block;color:#b6c0d0}
-.proto-bar select{max-width:100%;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 14px center;padding-right:40px}.proto-bar .group{display:flex;gap:6px}
+.proto-bar select{max-width:100%;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:16px;background-position:right 14px center;padding-right:40px}.proto-bar .group,.proto-bar .steps{display:flex;gap:6px;max-width:100%}.proto-bar .steps select{min-width:0;flex:1}.proto-bar .steps button{flex:none;width:44px;padding:0;font-size:20px;line-height:1}.proto-bar button:disabled{opacity:.4;cursor:default}
 .proto-stage{flex:1;min-height:0;display:grid;place-items:center;padding:16px}
 .proto-stage iframe{width:100%;height:100%;border:0;border-radius:10px;background:#fff;box-shadow:0 6px 20px rgba(15,23,42,.12)}
 .proto-stage.mobile iframe{width:min(375px,100%);height:min(812px,100%)}
@@ -66,7 +66,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 <header class="proto-bar" data-shell hidden>
   <a id="back" href="index.html"><span aria-hidden="true">←</span> Back to design brief</a>
   <div class="name"><b>Invite Team Members</b><small>Prototype with sample data. This bar is not part of the product.</small></div>
-  <select id="state" aria-label="Screen state"></select>
+  <div class="steps" role="group" aria-label="Screens"><button type="button" data-step="-1" aria-label="Previous screen" title="Previous screen (left arrow key)">‹</button><select id="state" aria-label="Screen state"></select><button type="button" data-step="1" aria-label="Next screen" title="Next screen (right arrow key)">›</button></div>
   <div class="group" role="group" aria-label="Screen size"><button type="button" data-size="desktop">Desktop</button><button type="button" data-size="mobile">Mobile 375</button></div>
   <button type="button" id="view-code">View code</button>
 </header>
@@ -119,6 +119,13 @@ const screens = [...document.querySelectorAll('section[data-state]')];
 const byCode = (code) => screens.find((screen) => screen.dataset.state === code);
 const stateFromHash = () => (byCode(location.hash.slice(1)) || screens[0]).dataset.state;
 let show;
+// Left and right arrow keys step through the screens, except while typing or when the screen uses the key itself.
+const onArrow = (step) => addEventListener('keydown', (event) => {
+  const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!direction || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (event.target.closest?.('input,textarea,select,dialog,[contenteditable],[role=tab],[role=slider]')) return;
+  step(direction);
+});
 document.querySelectorAll(embed ? '[data-shell]' : 'style[data-product],link[data-product]').forEach((node) => node.remove());
 
 if (embed) {
@@ -132,6 +139,7 @@ if (embed) {
   };
   addEventListener('message', (event) => { if (event.source === parent && event.data.show) show(event.data.show); });
   document.addEventListener('click', (event) => { const target = event.target.closest('[data-go]'); if (target) show(target.dataset.go); });
+  onArrow((step) => parent.postMessage({ step }, '*'));
   addEventListener('DOMContentLoaded', () => show(stateFromHash()));
 } else {
   const find = (selector) => document.querySelector(selector);
@@ -143,17 +151,24 @@ if (embed) {
     document.querySelectorAll('[data-size]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.size === size)));
   };
   const request = (code) => frame.contentWindow.postMessage({ show: code }, '*');
+  const move = (step) => { const next = screens[select.selectedIndex + step]; if (next) request(next.dataset.state); };
   addEventListener('message', (event) => {
-    if (event.source !== frame.contentWindow || !byCode(event.data.state)) return;
+    if (event.source !== frame.contentWindow) return;
+    if (event.data.step) move(event.data.step);
+    if (!byCode(event.data.state)) return;
     const { state, code } = event.data;
     select.value = state;
+    document.querySelectorAll('[data-step]').forEach((button) => { button.disabled = !screens[select.selectedIndex + Number(button.dataset.step)]; });
     find('#back').href = `index.html#${state}`;
     // replaceState, so the browser's own Back button also returns to the brief in one step.
     history.replaceState(null, '', `#${state}`);
     dialog.querySelector('b').textContent = select.selectedOptions[0].text;
     dialog.querySelector('pre').textContent = code;
   });
-  select.addEventListener('change', () => request(select.value));
+  // Blur, so the arrow keys work again right after picking a screen.
+  select.addEventListener('change', () => { request(select.value); select.blur(); });
+  document.querySelectorAll('[data-step]').forEach((button) => button.addEventListener('click', () => move(Number(button.dataset.step))));
+  onArrow(move);
   addEventListener('hashchange', () => request(stateFromHash()));
   document.querySelectorAll('[data-size]').forEach((button) => button.addEventListener('click', () => resize(button.dataset.size)));
   find('#view-code').addEventListener('click', () => dialog.showModal());

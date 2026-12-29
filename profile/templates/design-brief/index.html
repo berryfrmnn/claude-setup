@@ -83,7 +83,7 @@ code{background:#eef0f3;border-radius:4px;padding:1px 5px;font-size:13px}
   <a href="#S3" style="padding-left:22px">S3 Invalid email</a>
   <a href="#S4" style="padding-left:22px">S4 Invite sent</a>
   <a href="#components" style="padding-left:22px">Components</a>
-  <a href="#negative">9. Negative scenarios and edge cases</a>
+  <a href="#negative">9. Test cases: positive, negative, edge</a>
   <a href="#next">10. Answered questions and next steps</a>
   <a href="#agent-decisions" style="padding-left:22px">Decisions the agent made</a>
   <a href="#history">11. Decision and change history</a>
@@ -282,7 +282,7 @@ erDiagram
 </article>
 <article class="state" id="S3">
   <header><span class="code-id">S3</span><h3>Invalid email</h3><span class="b info">New</span><a href="prototype.html#S3">Open S3 in the prototype</a></header>
-  <ul><li>Covers TASK-101 AC3 and scenario N1</li><li>Event: <code>team_invite_failed</code></li></ul>
+  <ul><li>Covers TASK-101 AC3 and scenario NC1</li><li>Event: <code>team_invite_failed</code></li></ul>
   <div class="mockups">
     <div class="desktop"><iframe src="prototype.html?embed#S3" title="S3 Invalid email, desktop 1280px" loading="lazy"></iframe></div>
     <div class="phone"><iframe src="prototype.html?embed#S3" title="S3 Invalid email, mobile 375px" loading="lazy"></iframe></div>
@@ -310,18 +310,22 @@ erDiagram
   </tbody>
 </table></div>
 
-<!-- 9. Negative scenarios and edge cases: these become the negative and edge E2E cases later. -->
-<h2 id="negative">9. Negative scenarios and edge cases</h2>
+<!-- 9. Test cases: PC positive, NC negative, EC edge. At least 1 PC, 2 NC and 2 EC per AC, from docs/test-cases.md. The same IDs go into the E2E report. -->
+<h2 id="negative">9. Test cases: positive, negative, edge</h2>
 <div class="tablewrap"><table>
   <thead><tr><th>#</th><th>Type</th><th>Scenario</th><th>Trigger</th><th>Expected behavior</th><th>AC</th></tr></thead>
   <tbody>
-    <tr><td>N1</td><td><span class="b bad">Negative</span></td><td>Invalid email</td><td>Admin enters <code>colleague@</code></td><td>Message under the input, the button does not send, the API answers 422</td><td>TASK-101 AC3</td></tr>
-    <tr><td>N2</td><td><span class="b bad">Negative</span></td><td>Duplicate invite</td><td>The same email is invited twice</td><td>The API answers 409, message "invite already exists", no new row</td><td>TASK-101 AC3</td></tr>
-    <tr><td>N3</td><td><span class="b bad">Negative</span></td><td>Not an admin</td><td>An Editor calls the invite endpoint</td><td>The API answers 403, the button is not shown</td><td>TASK-101 AC1</td></tr>
-    <tr><td>N4</td><td><span class="b bad">Negative</span></td><td>Expired link</td><td>The link is opened on day 8</td><td>Page "ask for a new invite", no account is created</td><td>TASK-102 AC1</td></tr>
-    <tr><td>N5</td><td><span class="b warn">Edge case</span></td><td>Link used twice</td><td>An accepted link is opened again</td><td>Redirect to login, no duplicate membership</td><td>TASK-102 AC1</td></tr>
-    <tr><td>N6</td><td><span class="b warn">Edge case</span></td><td>Double click</td><td>Send is pressed twice quickly</td><td>Exactly one invite and one email</td><td>TASK-101 AC1</td></tr>
-    <tr><td>N7</td><td><span class="b bad">Negative</span></td><td>Email service fails</td><td>Sending the email errors</td><td>The invite is still saved, the screen offers "Resend"</td><td>TASK-101 AC1</td></tr>
+    <tr><td>PC1</td><td><span class="b ok">Positive</span></td><td>Invite sent</td><td>Admin enters a new email, role Viewer</td><td>One row "valid for 7 days", one email arrives</td><td>TASK-101 AC1</td></tr>
+    <tr><td>PC2</td><td><span class="b ok">Positive</span></td><td>Invite accepted</td><td>The link is opened within 7 days</td><td>The colleague is a member with the invited role, the invite shows as accepted</td><td>TASK-102 AC1</td></tr>
+    <tr><td>NC1</td><td><span class="b bad">Negative</span></td><td>Invalid email</td><td>Admin enters <code>colleague@</code></td><td>Message under the input, the button does not send, the API answers 422</td><td>TASK-101 AC3</td></tr>
+    <tr><td>NC2</td><td><span class="b bad">Negative</span></td><td>Duplicate invite</td><td>The same email is invited twice</td><td>The API answers 409, message "invite already exists", no new row</td><td>TASK-101 AC3</td></tr>
+    <tr><td>NC3</td><td><span class="b bad">Negative</span></td><td>Not an admin</td><td>An Editor calls the invite endpoint</td><td>The API answers 403, the button is not shown</td><td>TASK-101 AC1</td></tr>
+    <tr><td>NC4</td><td><span class="b bad">Negative</span></td><td>Expired link</td><td>The link is opened on day 8</td><td>Page "ask for a new invite", no account is created</td><td>TASK-102 AC1</td></tr>
+    <tr><td>EC1</td><td><span class="b warn">Edge case</span></td><td>Link used twice</td><td>An accepted link is opened again</td><td>Redirect to login, no duplicate membership</td><td>TASK-102 AC1</td></tr>
+    <tr><td>EC2</td><td><span class="b warn">Edge case</span></td><td>Double click</td><td>Send is pressed twice quickly</td><td>Exactly one invite and one email</td><td>TASK-101 AC1</td></tr>
+    <tr><td>NC5</td><td><span class="b bad">Negative</span></td><td>Email service fails</td><td>Sending the email errors</td><td>The invite is still saved, the screen offers "Resend"</td><td>TASK-101 AC1</td></tr>
+    <tr><td>EC3</td><td><span class="b warn">Edge case</span></td><td>Very long email</td><td>64 characters before the @, screen at 375px</td><td>The address wraps, Revoke stays reachable</td><td>TASK-101 AC1</td></tr>
+    <tr><td>EC4</td><td><span class="b warn">Edge case</span></td><td>Revoked while open</td><td>Admin revokes while the colleague has the accept page open</td><td>Accepting shows "ask for a new invite", no membership</td><td>TASK-102 AC1</td></tr>
   </tbody>
 </table></div>
 
@@ -355,7 +359,7 @@ erDiagram
   <li>Questions answered in the CLI and brief approved.</li>
   <li>Invite table and endpoints, then the admin screen.</li>
   <li>Accept-invite page.</li>
-  <li>E2E with video for every AC in section 2 and every negative scenario and edge case in section 9.</li>
+  <li>E2E with video for every AC in section 2 and every test case in section 9.</li>
 </ol>
 
 <!-- 11. Decision and change history: ALWAYS present. Add a row in the same edit as every decision or change. -->

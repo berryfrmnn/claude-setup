@@ -7,7 +7,7 @@ Detail for the E2E rule in `AGENTS.md`.
 The plan is what makes one pass enough. Recording without it means re-recording for every forgotten case.
 
 1. **Collect the acceptance criteria.** Work from ClickUp, Jira, Flownest or another tracker: read the task through its tool, then list every task (ID, title, link) and quote each AC as written. No tracker: derive the criteria from the request and the design brief, and say so.
-2. **Write the scenario table** before touching the recorder: ID, type, task and AC covered, preconditions and test data, steps, expected result.
+2. **Write the scenario table** before touching the recorder, starting from the PC, NC and EC rows of the brief and completed with `test-cases.md` in this folder: ID, type, task and AC covered, preconditions and test data, steps, expected result.
    - **Positive** scenarios: the golden path of every AC.
    - **Negative** scenarios are mandatory, not optional: invalid input, missing required field, no session, wrong role or someone else's record, duplicate submit, expired or already-used state, upstream failure. A report with only positive cases is incomplete.
    - **Edge** scenarios: empty data, limits, long text, reload mid-flow, 375px width.
