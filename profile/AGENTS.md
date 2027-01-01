@@ -127,7 +127,7 @@ Each agent names its skills in its own file and reads them before writing. The m
 A one-line brief comes back off target. Every brief includes:
 
 1. What is asked and what "done" looks like, and the language of any document it writes (the user's prompt language)
-2. Relevant files/areas and constraints
+2. Relevant files/areas and constraints, always including **no deletions mid-task** (main session too): `rm -rf` and the like raise an approval prompt even with permissions bypassed and block the user. Scratch goes in the temp folder and stays there. Detail: `__CONFIG_DIR__/docs/verification.md`
 3. **Skills to read first**, named explicitly
 4. **Feature Map to read** (`docs/maps/<feature>.md`, give the path). No map and substantial work: tell the agent to trace and write it first
 5. Audit existing conventions first (next section)
