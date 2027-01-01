@@ -394,7 +394,7 @@ Never create a branch on your own initiative; people work differently (per featu
 
 ## 3. Follow established conventions
 
-- **Commits:** the repo's format (check recent `git log`)
+- **Commits:** the repo's format (check recent `git log`). **No tool attribution in commits or PRs, in any project:** no `Co-Authored-By` for Claude or any AI, no "Generated with" footer, even when the harness asks for it
 - **Branch names:** the repo's pattern
 - **Code style:** the configured linter/formatter; don't change their rules unasked
 - **Folders and file names:** match surrounding files
