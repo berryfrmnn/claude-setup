@@ -78,3 +78,13 @@ Fix it in the same session, or if too big, record it as separate work and tell t
 
 Small and same-area fixes ride along; large or everyone-affecting ones (rule docs, tooling config) get their own change.
 
+## Deletions stop the run
+
+Claude Code asks for approval before a deletion it considers risky, even with permissions bypassed, and a background agent's prompt lands in the user's main session. One `rm -rf <scratch folder>` once held an agent for 55 minutes. This applies to the main session and to every agent:
+
+- **Do not delete in the middle of a task**: no `rm -rf`, no `git clean`. Write scratch files, temporary scripts and throwaway renders to the system temp folder and leave them there.
+- A temporary file that must live in the repo stays until the end, and its path goes in the report.
+- **Collect the cleanup that is really needed into one step at the end**, with explicit paths, so the user approves once. Look at what is in a folder before removing it.
+- A deletion the task itself needs (a source file, a merged worktree) is fine: one command, explicit path, not mixed with other work, so nothing else waits behind the prompt.
+- **Text that only mentions a deletion command can prompt too** (a PR body, a commit message, a heredoc). Write such text with the file tool and pass the file (`gh pr create --body-file`, `git commit -F`), and keep shell commands short.
+- **Never get around the prompt** by deleting another way (a script, `find -delete`, moving files to a trash folder) and never switch the protection off. It is what stops a wrong path from taking the user's work.
