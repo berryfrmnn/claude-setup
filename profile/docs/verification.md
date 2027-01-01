@@ -86,4 +86,5 @@ Claude Code asks for approval before a deletion it considers risky, even with pe
 - A temporary file that must live in the repo stays until the end, and its path goes in the report.
 - **Collect the cleanup that is really needed into one step at the end**, with explicit paths, so the user approves once. Look at what is in a folder before removing it.
 - A deletion the task itself needs (a source file, a merged worktree) is fine: one command, explicit path, not mixed with other work, so nothing else waits behind the prompt.
+- **Text that only mentions a deletion command can prompt too** (a PR body, a commit message, a heredoc). Write such text with the file tool and pass the file (`gh pr create --body-file`, `git commit -F`), and keep shell commands short.
 - **Never get around the prompt** by deleting another way (a script, `find -delete`, moving files to a trash folder) and never switch the protection off. It is what stops a wrong path from taking the user's work.
